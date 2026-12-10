@@ -1,0 +1,69 @@
+2026-12-09 15:38:46 | INFO     | ilsis_v2.flujo | ILSIS V2 2.0.1 · origen=interior · sectores v1222 · cruces=locales
+2026-12-09 15:38:46 | INFO     | ilsis_v2.flujo | distancias desde caché (huella 4654a5f586cb1be9)
+2026-12-09 15:38:46 | INFO     | ilsis_v2.flujo | calcular_distancias terminado en 0.2 s
+2026-12-09 15:38:49 | INFO     | ilsis_v2.calculo | inmediatez: 27 variables, 20 medidas caminando
+2026-12-09 15:38:49 | INFO     | ilsis_v2.calculo | inmediatez: ILSIS 15.7–74.9; decil 1 con 110 sectores
+2026-12-09 15:38:53 | INFO     | ilsis_v2.calculo | emergencia: 32 variables, 25 medidas caminando
+2026-12-09 15:38:53 | INFO     | ilsis_v2.calculo | emergencia: ILSIS 16.0–78.2; decil 1 con 110 sectores
+2026-12-09 15:38:53 | WARNING  | ilsis_v2.controles | aviso · integracion.equidad · pesos suman 1 · suma = 1.000200
+2026-12-09 15:38:55 | INFO     | ilsis_v2.calculo | integracion: 33 variables, 23 medidas caminando
+2026-12-09 15:38:55 | INFO     | ilsis_v2.calculo | integracion: ILSIS 7.1–87.2; decil 1 con 110 sectores
+2026-12-09 15:39:01 | INFO     | ilsis_v2.salidas | libro ILSIS_V2.xlsx con 6 hojas
+2026-12-09 15:39:01 | INFO     | ilsis_v2.salidas | escribir terminado en 6.7 s
+2026-12-09 15:39:02 | INFO     | ilsis_v2.flujo | ILSIS V2 terminado en 15.5 s · 171 controles, 2 avisos
+2026-12-09 15:39:02 | INFO     | ilsis_v2.flujo | ILSIS V2 2.0.1 · origen=centroide · sectores v1222 · cruces=locales
+2026-12-09 15:39:02 | INFO     | ilsis_v2.flujo | distancias desde caché (huella cbda8a8cdae85fe2)
+2026-12-09 15:39:02 | INFO     | ilsis_v2.flujo | calcular_distancias terminado en 0.1 s
+2026-12-09 15:39:02 | INFO     | ilsis_v2.calculo | inmediatez: 27 variables, 20 medidas caminando
+2026-12-09 15:39:03 | INFO     | ilsis_v2.calculo | inmediatez: ILSIS 15.2–74.9; decil 1 con 110 sectores
+2026-12-09 15:39:03 | INFO     | ilsis_v2.calculo | emergencia: 32 variables, 25 medidas caminando
+2026-12-09 15:39:04 | INFO     | ilsis_v2.calculo | emergencia: ILSIS 15.8–78.2; decil 1 con 110 sectores
+2026-12-09 15:39:04 | WARNING  | ilsis_v2.controles | aviso · integracion.equidad · pesos suman 1 · suma = 1.000200
+2026-12-09 15:39:05 | INFO     | ilsis_v2.calculo | integracion: 33 variables, 23 medidas caminando
+2026-12-09 15:39:05 | INFO     | ilsis_v2.calculo | integracion: ILSIS 7.0–87.2; decil 1 con 110 sectores
+2026-12-09 15:39:05 | INFO     | ilsis_v2.flujo | ILSIS V2 terminado en 3.0 s · 171 controles, 2 avisos
+2026-12-09 15:39:24 | INFO     | ilsis_v2.mapas | mapas: ilsis_v2_mapas.gpkg con 1171 sectores y 19 localidades; 24 imágenes
+2026-12-09 15:39:24 | WARNING  | ilsis_v2.geo | sectores: 1 geometrías inválidas reparadas con make_valid
+2026-12-09 15:39:24 | INFO     | ilsis_v2.geo | sectores v1222: 1171 polígonos; 26 con el centroide afuera (origen=interior)
+2026-12-09 15:39:24 | INFO     | ilsis_v2.geo | sectores terminado en 0.2 s
+2026-12-09 15:39:25 | INFO     | ilsis_v2.geo | capa vias            2070 elementos (0 vacíos descartados)
+2026-12-09 15:39:28 | INFO     | ilsis_v2.geo | capa corazones      97701 elementos (0 vacíos descartados)
+2026-12-09 15:39:28 | INFO     | ilsis_v2.geo | capa abrazar            4 elementos (0 vacíos descartados)
+2026-12-09 15:39:28 | INFO     | ilsis_v2.geo | capa amar              13 elementos (0 vacíos descartados)
+2026-12-09 15:39:28 | INFO     | ilsis_v2.geo | capa atrapasuenos      26 elementos (0 vacíos descartados)
+2026-12-09 15:39:28 | INFO     | ilsis_v2.geo | capa jardines         335 elementos (0 vacíos descartados)
+2026-12-09 15:39:28 | INFO     | ilsis_v2.geo | capa transitorio       10 elementos (0 vacíos descartados)
+2026-12-09 15:39:28 | INFO     | ilsis_v2.geo | capa crecer            16 elementos (0 vacíos descartados)
+2026-12-09 15:39:28 | INFO     | ilsis_v2.geo | capa integrarte        25 elementos (0 vacíos descartados)
+2026-12-09 15:39:29 | WARNING  | py.warnings | C:\Users\juliumalan\AppData\Local\Programs\Python\Python312\Lib\site-packages\pyproj\transformer.py:816: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  return self._transformer._transform_point(
+
+2026-12-09 15:39:29 | INFO     | ilsis_v2.geo | capa cadis              1 elementos (0 vacíos descartados)
+2026-12-09 15:39:29 | INFO     | ilsis_v2.geo | capa juventud          19 elementos (0 vacíos descartados)
+2026-12-09 15:39:29 | INFO     | ilsis_v2.geo | capa proteger           6 elementos (0 vacíos descartados)
+2026-12-09 15:39:29 | INFO     | ilsis_v2.geo | capa comisarias        37 elementos (0 vacíos descartados)
+2026-12-09 15:39:29 | INFO     | ilsis_v2.geo | capa lavanderias       16 elementos (0 vacíos descartados)
+2026-12-09 15:39:29 | INFO     | ilsis_v2.geo | capa comedores        143 elementos (0 vacíos descartados)
+2026-12-09 15:39:29 | INFO     | ilsis_v2.geo | capa cdc               27 elementos (0 vacíos descartados)
+2026-12-09 15:39:29 | INFO     | ilsis_v2.geo | capa centro_dia        29 elementos (0 vacíos descartados)
+2026-12-09 15:39:29 | INFO     | ilsis_v2.geo | capa lgbti              5 elementos (0 vacíos descartados)
+2026-12-09 15:39:29 | INFO     | ilsis_v2.geo | capa arte_cuidarte     27 elementos (0 vacíos descartados)
+2026-12-09 15:39:30 | INFO     | ilsis_v2.geo | capa colegios_pub     830 elementos (0 vacíos descartados)
+2026-12-09 15:39:30 | INFO     | ilsis_v2.geo | capa colegios_priv   1765 elementos (0 vacíos descartados)
+2026-12-09 15:39:30 | INFO     | ilsis_v2.geo | capa ips_pub          135 elementos (0 vacíos descartados)
+2026-12-09 15:39:30 | INFO     | ilsis_v2.geo | capa ips_priv        2764 elementos (0 vacíos descartados)
+2026-12-09 15:39:30 | INFO     | ilsis_v2.geo | capa cade              34 elementos (0 vacíos descartados)
+2026-12-09 15:39:30 | INFO     | ilsis_v2.geo | capa justicia          17 elementos (0 vacíos descartados)
+2026-12-09 15:39:30 | INFO     | ilsis_v2.geo | capa cultura           19 elementos (0 vacíos descartados)
+2026-12-09 15:39:30 | INFO     | ilsis_v2.geo | capas terminado en 5.5 s
+2026-12-09 15:39:31 | INFO     | ilsis_v2.visor | visor: 1109 sectores, datos de 725 kB
+2026-12-09 15:39:31 | INFO     | ilsis_v2.visor | escribir terminado en 6.7 s
+2026-12-09 15:39:31 | INFO     | ilsis_v2.mapas | escribir terminado en 29.1 s
+2026-12-09 15:39:31 | INFO     | ilsis_v2 | salida parquet_inmediatez: ilsis_v2_inmediatez.parquet
+2026-12-09 15:39:31 | INFO     | ilsis_v2 | salida parquet_emergencia: ilsis_v2_emergencia.parquet
+2026-12-09 15:39:31 | INFO     | ilsis_v2 | salida parquet_integracion: ilsis_v2_integracion.parquet
+2026-12-09 15:39:31 | INFO     | ilsis_v2 | salida excel: ILSIS_V2.xlsx
+2026-12-09 15:39:31 | INFO     | ilsis_v2 | salida manifiesto: ILSIS_V2_manifiesto.json
+2026-12-09 15:39:31 | INFO     | ilsis_v2 | salida mapas: mapas/ilsis_v2_mapas.gpkg
+2026-12-09 15:39:31 | INFO     | ilsis_v2 | salida imagenes: mapas/png (24)
+2026-12-09 15:39:31 | INFO     | ilsis_v2 | salida visor: visor/index.html

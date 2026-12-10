@@ -1,0 +1,63 @@
+{
+ "deciles": [
+  "#E4032E",
+  "#EB3B41",
+  "#F25855",
+  "#F7706A",
+  "#FC877F",
+  "#FF9C95",
+  "#FFB1AB",
+  "#FFC5C2",
+  "#FFDAD9",
+  "#FDEEF1"
+ ],
+ "versiones": {
+  "v1": "ILSIS V1",
+  "intermedio": "Paso intermedio",
+  "v2": "ILSIS V2"
+ },
+ "cifras": {
+  "inmediatez": {
+   "nombre": "Inmediatez",
+   "n": "1.109",
+   "cambian": "481",
+   "pct_cambian": "43%",
+   "suben": "266",
+   "bajan": "215",
+   "decil1_comun": "90",
+   "decil1_v2": "110"
+  },
+  "emergencia": {
+   "nombre": "Emergencia",
+   "n": "1.109",
+   "cambian": "499",
+   "pct_cambian": "45%",
+   "suben": "281",
+   "bajan": "218",
+   "decil1_comun": "90",
+   "decil1_v2": "110"
+  },
+  "integracion": {
+   "nombre": "Integración local",
+   "n": "1.109",
+   "cambian": "165",
+   "pct_cambian": "15%",
+   "suben": "84",
+   "bajan": "81",
+   "decil1_comun": "102",
+   "decil1_v2": "110"
+  }
+ },
+ "colores": {
+  "ink": "#2C2A25",
+  "text2": "#4A4A42",
+  "label": "#6B6659",
+  "rule": "#D8D0C7",
+  "paper": "#FFFFFF",
+  "rojo": "#E4032E",
+  "gris": "#616160",
+  "amarillo": "#FAB62D",
+  "gris_tinte": "#D4D4D4",
+  "gris_lavado": "#F1F1F1"
+ }
+}

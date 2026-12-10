@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>if (/^#(inmediatez|emergencia|integracion)-/.test(location.hash)) location.replace("mapa.html" + location.hash);
+try { const t = localStorage.getItem("ilsis-v2-tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona el ILSIS V2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Oswald:wght@400;500&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE explicar el método a alguien que nunca ha visto el índice, sin una sola palabra técnica sin traducir
+   IDEA relato por escenas: el mapa de Bogotá queda fijo y cambia mientras las tarjetas avanzan
+   COLOUR blanco hueso y tinta; gris para minutos; rojo de Bogotá solo para el puntaje
+   TYPE Montserrat delgada para títulos y cifras, Playfair Display para leer, Oswald para etiquetas
+   Excepción autorizada por Julián para este visor: vidrio, sombras y degradados suaves */
+:root{color-scheme:light;--bg:#FFFEFC;--ink:#2C2A25;--t2:#4A4A42;--lab:#6B6659;--rule:#E2DACE;--mapa:#F4EFE6;--rojo:#E4032E;--fondo:linear-gradient(165deg,#FCFBF8,#F5F2EC);--base:#E3DCD0;--manz:#EFE9DE;
+--vidrio:rgba(255,254,252,.62);--chip:rgba(255,255,255,.6);--borde:rgba(255,255,255,.75);--sombra:0 1px 2px rgba(44,42,37,.06),0 18px 44px -12px rgba(44,42,37,.22);--c1:#2C2A25;--c2:#7A746A;--c3:#B9AFA4;--oscuro:rgba(44,42,37,.74)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1F1E1B;--ink:#F1EEE9;--t2:#D3CCC2;--lab:#A89F93;--rule:#3D3A35;--mapa:#262521;--fondo:linear-gradient(165deg,#1B1A18,#24221F);--base:#3A3732;--manz:#33302B;
+--vidrio:rgba(38,37,33,.6);--chip:rgba(255,255,255,.07);--borde:rgba(255,255,255,.1);--sombra:0 18px 44px -12px rgba(0,0,0,.6);--c1:#F1EEE9;--c2:#A89F93;--c3:#6B6659;--oscuro:rgba(241,238,233,.18)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fondo);color:var(--ink);font:16px/1.6 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+a{color:inherit}
+.kick{font:500 12px/1.3 Oswald,"Arial Narrow",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--lab);margin:0 0 10px}
+h1,h2,h3{font-family:Montserrat,Arial,sans-serif;font-weight:300;letter-spacing:-.01em;margin:0 0 16px;line-height:1.15}
+h1{font-size:clamp(38px,6vw,72px)}
+h2{font-size:clamp(26px,2.8vw,36px)}
+p{margin:0 0 14px}
+b,strong{font-weight:600;font-family:Montserrat,Arial,sans-serif;font-size:.95em}
+.cifra{font:300 clamp(48px,7vw,84px)/1 Montserrat,sans-serif;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+.nota{font:400 12px/1.5 Montserrat,sans-serif;color:var(--lab);margin-top:14px}
+/* barra fija */
+.barra{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;pointer-events:none}
+.barra>*{pointer-events:auto}
+.marca{font:500 12px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--lab);background:var(--vidrio);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--borde);border-radius:20px;padding:8px 14px}
+.acciones{display:flex;gap:8px}.tema{font:500 14px Montserrat,sans-serif;cursor:pointer;background:var(--vidrio);color:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--borde);border-radius:22px;padding:10px 16px}
+.ir{font:500 14px Montserrat,sans-serif;text-decoration:none;background:var(--oscuro);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px;padding:10px 18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),var(--sombra)}
+.progreso{position:fixed;left:0;top:0;height:3px;background:var(--ink);width:0;z-index:21;transition:width .15s}
+/* escenario fijo */
+.relato{position:relative}
+.escenario{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;z-index:0}
+.escenario svg{position:absolute;top:0;right:4vw;height:100%;width:56vw;transition:opacity .6s}
+.escenario path.s{stroke:var(--bg);stroke-width:.6;vector-effect:non-scaling-stroke;transition:fill .7s ease,opacity .7s ease}
+.escenario path.l{fill:none;stroke:var(--ink);stroke-opacity:.35;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.escenario .pie{position:absolute;right:4vw;bottom:16px;max-width:min(520px,56vw);text-align:right;font:400 11px/1.4 Montserrat,sans-serif;color:var(--lab)}
+.ley{position:absolute;right:calc(4vw + 8px);top:72px;display:flex;flex-direction:column;gap:6px;font:400 12px/1.3 Montserrat,sans-serif;color:var(--t2);background:var(--vidrio);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--borde);border-radius:16px;padding:12px 14px;box-shadow:var(--sombra);transition:opacity .4s}
+.ley[hidden]{display:flex;opacity:0;pointer-events:none}
+.ley .esc{display:flex}.ley .esc i{width:22px;height:10px}.ley .esc i:first-child{border-radius:5px 0 0 5px}.ley .esc i:last-child{border-radius:0 5px 5px 0}
+.ley .ext{display:flex;justify-content:space-between;gap:16px;font-size:11px;color:var(--lab)}
+/* pasos */
+.pasos{position:relative;z-index:1;margin-top:-100vh;margin-top:-100svh}
+.paso{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:96px 0 96px 5vw}
+.tarjeta{width:min(460px,90vw);background:var(--vidrio);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--borde);border-radius:28px;padding:26px 28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),var(--sombra);opacity:.35;transform:translateY(16px);transition:opacity .5s,transform .5s}
+.paso.activo .tarjeta{opacity:1;transform:none}
+.portada .tarjeta{width:min(620px,90vw);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;box-shadow:none;padding:0}
+.portada p.entra{font-size:20px;color:var(--t2);max-width:520px}
+.bajar{display:inline-flex;align-items:center;gap:10px;margin-top:20px;font:500 14px Montserrat,sans-serif;color:var(--lab)}
+.bajar i{width:22px;height:34px;border:1.5px solid var(--lab);border-radius:12px;position:relative}
+.bajar i::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--lab);animation:baja 1.6s infinite}
+@keyframes baja{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(9px)}}
+.num-paso{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:15px;background:var(--ink);color:#fff;font:500 13px Montserrat,sans-serif;margin-bottom:14px}
+.tres{display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.tres li{display:grid;grid-template-columns:12px 1fr;gap:10px;align-items:start;font-size:15px;line-height:1.5}
+.tres li i{width:10px;height:10px;border-radius:5px;margin-top:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{font:400 12px/1 Montserrat,sans-serif;padding:7px 10px;border-radius:14px;background:var(--chip);border:1px solid var(--borde);color:var(--t2)}
+.chips li.alta{color:var(--ink);font-weight:500}
+/* gráfico de minutos a puntos */
+.curva{width:100%;height:auto;display:block;margin:8px 0 4px;overflow:visible}
+.curva .eje{stroke:var(--rule);stroke-width:1}
+.curva text{font:400 11px Montserrat,sans-serif;fill:var(--lab)}
+.curva .ln{fill:none;stroke:var(--rojo);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.lectura{display:flex;align-items:baseline;gap:10px;font:400 15px/1.4 Montserrat,sans-serif;color:var(--t2);margin:6px 0 4px}
+.lectura b{font:300 40px/1 Montserrat,sans-serif;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
+/* pesos */
+.seg{display:flex;gap:4px;padding:4px;border-radius:22px;background:var(--chip);border:1px solid var(--borde);margin:6px 0 16px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;font:500 13px Montserrat,sans-serif;border:0;background:transparent;color:var(--t2);padding:9px 12px;border-radius:18px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--oscuro);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.pila{display:flex;height:44px;border-radius:22px;overflow:hidden;background:rgba(44,42,37,.07)}
+.pila i{display:flex;align-items:center;justify-content:center;font:500 13px Montserrat,sans-serif;color:#fff;font-style:normal;transition:width .8s cubic-bezier(.2,.7,.2,1);white-space:nowrap;overflow:hidden}
+.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}
+:root[data-theme=dark] .pila i.c1{color:#1F1E1B}
+.pila-ley{display:grid;gap:6px;margin:12px 0 0;padding:0;list-style:none;font:400 14px/1.4 Montserrat,sans-serif;color:var(--t2)}
+.pila-ley li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center}
+.pila-ley li i{width:10px;height:10px;border-radius:5px}
+.pila-ley li b{font-weight:500;color:var(--ink)}
+.suma{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--rule);margin-top:12px;padding-top:12px;font:400 15px Montserrat,sans-serif}
+.suma b{font:300 44px/1 Montserrat,sans-serif}
+/* esquema recta vs calles */
+.esquema{width:100%;height:auto;display:block;margin:10px 0}
+.esquema rect{fill:var(--manz);rx:3}
+.esquema .recta{stroke:var(--lab);stroke-width:2;stroke-dasharray:5 5;fill:none}
+.esquema .calle{stroke:var(--rojo);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset 1.8s ease}
+.paso.activo .esquema .calle{stroke-dashoffset:0}
+.esquema text{font:500 11px Montserrat,sans-serif;fill:var(--t2)}
+.mosaico{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}
+.mosaico div{background:var(--chip);border:1px solid var(--borde);border-radius:16px;padding:12px}
+.mosaico b{display:block;font:300 30px/1.1 Montserrat,sans-serif}
+.mosaico span{font:400 12px/1.35 Montserrat,sans-serif;color:var(--t2)}
+.limites{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.limites li{font-size:15px;line-height:1.55;padding-left:18px;position:relative}
+.limites li::before{content:"";position:absolute;left:0;top:10px;width:8px;height:2px;background:var(--lab)}
+.uso{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:14px}
+.uso li{display:grid;grid-template-columns:30px 1fr;gap:12px;font-size:15px;line-height:1.5}
+.uso li span{width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:var(--chip);border:1px solid var(--borde);font:500 13px Montserrat,sans-serif}
+.uso li b{display:block;font-weight:500;margin-bottom:2px}
+.boton{display:inline-block;margin-top:14px;font:500 15px Montserrat,sans-serif;text-decoration:none;background:var(--oscuro);color:#fff;border-radius:24px;padding:13px 22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),var(--sombra)}
+.fuente{padding:40px 5vw 60px;font:400 12px/1.6 Montserrat,sans-serif;color:var(--lab);max-width:900px;position:relative;z-index:2}
+@media(max-width:900px){
+  body{font-size:16px}
+  .escenario svg{right:0;left:0;width:100%;height:100%}
+  .escenario .pie{right:12px;left:12px;max-width:none;bottom:8px}
+  .ley{right:12px;top:64px;padding:10px 12px}
+  .paso{align-items:flex-end;padding:72px 12px 40px;justify-content:center}
+  .portada{align-items:center}
+  .tarjeta{padding:22px;border-radius:24px}
+  .portada .tarjeta{background:var(--vidrio);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:24px;border:1px solid var(--borde)}
+  .mosaico{grid-template-columns:1fr 1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="progreso" id="progreso"></div>
+<div class="barra"><span class="marca">ILSIS V2 · cómo funciona</span><span class="acciones"><button class="tema" id="tema" aria-label="Cambiar a modo noche">☾ Noche</button><a class="ir" href="mapa.html">Ir al mapa →</a></span></div>
+
+<main class="relato">
+<div class="escenario" aria-hidden="true">
+  <svg id="mapa" preserveAspectRatio="xMidYMid meet"><g id="g-s"></g><g id="g-l"></g><g id="g-x"></g></svg>
+  <div class="ley" id="ley" hidden></div>
+  <p class="pie" id="pie"></p>
+</div>
+
+<div class="pasos">
+<section class="paso portada" data-e="gris">
+  <div class="tarjeta">
+    <p class="kick">Diseño metodológico, contado en sencillo</p>
+    <h1>¿Cómo sabe el índice qué lugar es mejor?</h1>
+    <p class="entra">El ILSIS V2 le pone una nota de 0 a 100 a cada pedazo de Bogotá para decidir dónde conviene abrir un servicio para víctimas del conflicto. Aquí verá, paso a paso, cómo se calcula esa nota.</p>
+    <span class="bajar"><i></i>Baje para empezar · 9 pasos y cómo usar el mapa</span>
+  </div>
+</section>
+
+<section class="paso" data-e="gris">
+  <div class="tarjeta">
+    <span class="num-paso">1</span>
+    <h2>Bogotá, partida en <span id="n-sec">1.109</span> pedazos</h2>
+    <p>El índice no califica barrios ni direcciones sueltas, sino <b>sectores catastrales</b>: los pedazos en que el Distrito divide la ciudad para su catastro. Son los que ve en el mapa.</p>
+    <p>A cada uno le hace la misma pregunta: <b>si abriéramos aquí un servicio, ¿qué tan bien serviría a la población víctima?</b></p>
+    <p class="nota">Se usa un punto dentro de cada sector para medir desde ahí. En 23 sectores con forma alargada o de L, el centro geométrico caía por fuera, y se reemplazó por un punto que sí queda adentro.</p>
+  </div>
+</section>
+
+<section class="paso" data-e="calles">
+  <div class="tarjeta">
+    <span class="num-paso">2</span>
+    <h2>Se mide caminando, no volando</h2>
+    <p>Una persona no llega a un servicio en línea recta: va por las calles, rodea manzanas y cruza donde se puede. Por eso las distancias se miden <b>a pie, por la malla vial de Bogotá</b>.</p>
+    <svg class="esquema" viewBox="0 0 320 150" role="img" aria-label="Esquema: la línea recta atraviesa manzanas; el recorrido a pie las rodea">
+      <rect x="40" y="20" width="70" height="45"/><rect x="125" y="20" width="70" height="45"/><rect x="210" y="20" width="70" height="45"/>
+      <rect x="40" y="82" width="70" height="45"/><rect x="125" y="82" width="70" height="45"/><rect x="210" y="82" width="70" height="45"/>
+      <line class="recta" x1="30" y1="138" x2="290" y2="12"/>
+      <polyline class="calle" points="30,138 30,74 117,74 117,10 290,10"/>
+      <circle cx="30" cy="138" r="5" fill="var(--ink)"/><circle cx="290" cy="11" r="5" fill="#E4032E"/>
+      <text x="38" y="146">sector</text><text x="244" y="148">- - línea recta</text><text x="200" y="6">servicio</text>
+    </svg>
+    <p>Para que el cálculo no tome atajos imposibles, antes se arreglaron los errores de dibujo del mapa de calles: se unieron 460 calles que casi se tocaban, 110 cruces sin unir y 398 puntos repetidos. La red final tiene 136.957 tramos de calle.</p>
+    <p class="nota">Esquema ilustrativo, no es un recorrido real. Los minutos suponen un paso de 4,8 km por hora, unos 80 metros por minuto; son una referencia, no una medición.</p>
+  </div>
+</section>
+
+<section class="paso" data-e="minutos">
+  <div class="tarjeta">
+    <span class="num-paso">3</span>
+    <h2>Así queda la ciudad para un servicio</h2>
+    <p>El mapa muestra cuántos minutos se camina desde cada sector hasta el <b>colegio público más cercano</b>. Más oscuro, más cerca.</p>
+    <p>La mitad de los sectores tiene uno a menos de <b id="med-col">6 minutos</b>. Lo mismo se calcula para cada uno de los servicios y lugares que cuenta el índice.</p>
+  </div>
+</section>
+
+<section class="paso" data-e="puntos">
+  <div class="tarjeta">
+    <span class="num-paso">4</span>
+    <h2>De minutos a puntos</h2>
+    <p>Para poder sumar cosas distintas, cada distancia se vuelve una nota de 0 a 100. El sector más cercano de la ciudad saca 100 y la nota baja en línea recta a medida que la distancia crece.</p>
+    <p>Hay un límite: a partir de cierta distancia la nota ya es 0. Ese límite es la distancia que <b>solo supera 1 de cada 10 sectores</b>, los más lejanos. Así, unos pocos casos extremos no aplastan las diferencias entre los demás.</p>
+    <svg class="curva" id="curva" viewBox="0 0 320 150" role="img" aria-label="Nota según minutos a pie hasta el colegio público más cercano"></svg>
+    <label for="desliza" class="lectura">A <b id="l-min">10</b> min a pie, la nota es <b id="l-pts">46</b></label>
+    <input type="range" id="desliza" min="0" max="30" step="1" value="10" aria-label="Minutos a pie">
+    <p class="nota">Ejemplo con colegios públicos en inmediatez. Mueva la barra para ver la nota. Algunas variables usan otro límite (la distancia que supera 1 de cada 4 sectores); las de población funcionan al revés: más es mejor.</p>
+  </div>
+</section>
+
+<section class="paso" data-e="efi">
+  <div class="tarjeta">
+    <span class="num-paso">5</span>
+    <p class="kick">Componente 1 de 3</p>
+    <h2>Eficiencia: ¿está bien conectado?</h2>
+    <p>Las notas se agrupan en tres componentes. El primero es la <b>eficiencia</b>: qué tan fácil es llegar al lugar y cuánta actividad hay alrededor.</p>
+    <ul class="chips"><li class="alta">Vía principal cerca</li><li class="alta">Zonas productivas cerca</li><li class="alta">Variedad socioeconómica</li></ul>
+    <p class="nota" style="margin-top:16px">El mapa ya muestra este aspecto: más oscuro, mejor nota.</p>
+  </div>
+</section>
+
+<section class="paso" data-e="equi">
+  <div class="tarjeta">
+    <p class="kick">Componente 2 de 3</p>
+    <h2>Equidad: ¿tiene cerca lo que se necesita?</h2>
+    <p>El segundo componente es la <b>equidad</b>: que la población víctima tenga cerca, a pie, los servicios que necesita. En inmediatez se miran <span id="n-serv">18</span> servicios: colegios, jardines, centros de salud públicos, comisarías, comedores, centros de la Secretaría de Integración Social, SuperCADE, entre otros.</p>
+    <ul class="chips" id="chips-serv"></ul>
+    <p class="nota" style="margin-top:16px">En negrilla, los de prioridad alta, que cuentan el doble que los de prioridad media. En integración local la equidad cambia: mide cuánta población que necesita el servicio vive en el sector.</p>
+  </div>
+</section>
+
+<section class="paso" data-e="seg">
+  <div class="tarjeta">
+    <p class="kick">Componente 3 de 3</p>
+    <h2>Seguridad: ¿es un entorno seguro?</h2>
+    <p>El tercer componente es la <b>seguridad</b>: qué tan bajos son los delitos registrados en el sector frente al resto de la ciudad. Se promedian seis tasas, todas con el mismo peso:</p>
+    <ul class="chips"><li>Homicidios</li><li>Hurto</li><li>Lesiones personales</li><li>Riñas</li><li>Pandillas</li><li>Narcóticos</li></ul>
+  </div>
+</section>
+
+<section class="paso" data-e="pesos">
+  <div class="tarjeta">
+    <span class="num-paso">6</span>
+    <h2>Cada momento pesa distinto</h2>
+    <p>La atención a una víctima tiene momentos, y en cada uno importa algo diferente. Por eso eficiencia, equidad y seguridad no pesan lo mismo en todos.</p>
+    <div class="seg" id="seg-pesos" role="group" aria-label="Momento de la atención"><button data-k="inmediatez" aria-pressed="true">Inmediatez</button><button data-k="emergencia" aria-pressed="false">Emergencia</button><button data-k="integracion" aria-pressed="false">Integración local</button></div>
+    <div class="pila" id="pila-pesos"></div>
+    <ul class="pila-ley" id="ley-pesos"></ul>
+    <p class="nota" id="nota-pesos"></p>
+  </div>
+</section>
+
+<section class="paso" data-e="ejemplo">
+  <div class="tarjeta">
+    <span class="num-paso">7</span>
+    <h2>La suma, con un ejemplo real</h2>
+    <p><b id="ej-nom">Las Margaritas</b>, en <span id="ej-loc">Kennedy</span>, para el momento de inmediatez:</p>
+    <div class="pila" id="pila-ej"></div>
+    <ul class="pila-ley" id="ley-ej"></ul>
+    <div class="suma"><span>Nota final</span><b id="ej-tot">59,8</b></div>
+    <p class="nota">Cada componente aporta su nota multiplicada por su peso. Las cifras están redondeadas a un decimal.</p>
+  </div>
+</section>
+
+<section class="paso" data-e="dec">
+  <div class="tarjeta">
+    <span class="num-paso">8</span>
+    <h2>Ordenar y agrupar</h2>
+    <p>Con la nota de los 1.109 sectores se hace una fila, de la mejor a la peor: ese es el <b>puesto</b>. Luego la fila se parte en <b>10 grupos iguales</b> de 110 u 111 sectores. El grupo 1 reúne a los mejores lugares; es el rojo más intenso del mapa.</p>
+    <p>Así se lee de un vistazo dónde conviene ubicar un servicio, sin quedarse en diferencias de décimas.</p>
+    <p class="nota">Conviene mirar cada grupo junto con el de al lado: un sector en el límite entre dos grupos puede pasar al otro con pequeños cambios de pesos o datos.</p>
+  </div>
+</section>
+
+<section class="paso" data-e="dec">
+  <div class="tarjeta">
+    <span class="num-paso">9</span>
+    <h2>Qué cambia y cómo se revisó</h2>
+    <p>El V2 conserva las variables, los pesos y las reglas del índice que publicó la Consejería (el V1). Solo cambia una cosa: <b>el V1 medía en línea recta y el V2 mide caminando por las calles</b>. Con ese cambio, estos sectores pasaron a otro grupo:</p>
+    <div class="mosaico"><div><b>43%</b><span>en inmediatez (481)</span></div><div><b>45%</b><span>en emergencia (499)</span></div><div><b>15%</b><span>en integración local (165)</span></div></div>
+    <p style="margin-top:16px">El cálculo pasa 169 controles automáticos, con 167 superados, 2 avisos conocidos y ningún fallo. Además se recalculó por separado, sin usar el mismo código, y dio igual en todos los sectores.</p>
+  </div>
+</section>
+
+<section class="paso" data-e="dec">
+  <div class="tarjeta">
+    <h2>Lo que el índice no dice</h2>
+    <ul class="limites">
+      <li>No sabe de pendientes ni de dónde se puede cruzar a pie una autopista: trata todas las vías como caminables.</li>
+      <li>Los minutos son una referencia a paso medio, no lo que tarda cada persona.</li>
+      <li>Hereda las variables del V1 con sus limitaciones; cambiarlas cambiaría el índice y es una decisión aparte.</li>
+      <li>Ordena lugares, no decide solo: la ubicación final también depende de costos, predios disponibles y lo que diga la comunidad.</li>
+      <li>Es un dato preliminar de 2026.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="paso" data-e="dec">
+  <div class="tarjeta">
+    <p class="kick">Instrucciones</p>
+    <h2>Cómo usar el mapa</h2>
+    <ol class="uso">
+      <li><span>1</span><div><b>Elija el momento de la atención</b>Arriba: inmediatez, emergencia o integración local. Los colores del mapa cambian con cada uno.</div></li>
+      <li><span>2</span><div><b>Toque un sector o búsquelo por nombre</b>Verá su nota de 0 a 100, qué tan buen lugar es, qué le resta y cómo se arma su puntaje en eficiencia, equidad y seguridad.</div></li>
+      <li><span>3</span><div><b>Filtre tocando los colores de la leyenda</b>Por ejemplo, el grupo 1 deja solo los mejores lugares. El botón de capas muestra u oculta calles, localidades y nombres de avenidas.</div></li>
+      <li><span>4</span><div><b>Compare y explore</b>«Mejores» y «Top 20» ordenan los sectores; «Probar otro lugar» calcula la nota en cualquier punto del mapa; «Comparar» pone hasta cuatro opciones lado a lado.</div></li>
+    </ol>
+    <a class="boton" href="mapa.html">Entrar al mapa →</a>
+    <p class="nota">Esta guía se puede volver a abrir desde el botón «Cómo funciona» del mapa.</p>
+  </div>
+</section>
+</div>
+</main>
+
+<p class="fuente">Fuente: elaboración propia con los libros ILSIS de la Consejería de Paz, Víctimas y Reconciliación, la malla vial integral de Bogotá (2024), las capas de servicios del Distrito y los sectores catastrales v12.22 (UAECD). ILSIS V2, 2026, dato preliminar. Los mapas usan los resultados de inmediatez, salvo que se indique otro momento.</p>
+
+<script src="datos.js"></script>
+<script>
+"use strict";
+const D = window.ILSIS, $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const nf = (n, d = 0) => new Intl.NumberFormat("es-CO", {minimumFractionDigits: d, maximumFractionDigits: d}).format(n).replace("-", "−");
+const DEC = D.deciles, GRIS = ["#2C2A25", "#5E5A52", "#8E887D", "#BDB6AA", "#E6E0D5"], N = D.sectores.length, MPM = 80;
+const EI = D.etapas.inmediatez, M = EI.modelo, [W, H] = D.caja;
+const svg = $("mapa"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+const paths = D.sectores.map(s => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", s.d); p.setAttribute("class", "s"); p.setAttribute("fill", "#E9E3D8"); return p; });
+$("g-s").append(...paths);
+$("g-l").innerHTML = D.localidades.map(l => `<path class="l" d="${l.d}"/>`).join("");
+$("n-sec").textContent = nf(N);
+
+// datos derivados
+const est = M.est.colegios_pub, P90 = est.P90, MIN = est.MIN;
+const nota = m => 100 * Math.max(0, Math.min(1, (m - P90) / (MIN - P90)));
+const minCol = D.caminando.colegios_pub.map(m => m / MPM);
+$("med-col").textContent = nf(Math.round(est.P50 / MPM)) + " minutos";
+const porDec = v => DEC[Math.min(9, Math.floor((100 - v) / 10))];
+const iEj = D.sectores.findIndex(s => s.c === 4316), sEj = D.sectores[iEj];
+
+// leyendas por escena
+const escala = (c, a, b) => `<div class="esc">${c.map(x => `<i style="background:${x}"></i>`).join("")}</div><div class="ext"><span>${a}</span><span>${b}</span></div>`;
+const LEY = {
+  minutos: `<b>Minutos a pie al colegio público más cercano</b>${escala(GRIS, "menos de 5", "20 o más")}`,
+  puntos: `<b>Nota de 0 a 100 por cercanía</b>${escala(DEC, "100", "0")}`,
+  efi: `<b>Eficiencia, de 0 a 100</b>${escala(DEC, "100", "0")}`,
+  equi: `<b>Equidad, de 0 a 100</b>${escala(DEC, "100", "0")}`,
+  seg: `<b>Seguridad, de 0 a 100</b>${escala(DEC, "100", "0")}`,
+  dec: `<b>Grupo del sector</b>${escala(DEC, "grupo 1, los mejores", "grupo 10")}`,
+  pesos: `<b>Grupo del sector</b>${escala(DEC, "grupo 1", "grupo 10")}`,
+  ejemplo: `<b>Grupo del sector</b>${escala(DEC, "grupo 1", "grupo 10")}`
+};
+const PIE = {
+  gris: "Sectores catastrales v12.22 (UAECD) del universo del índice y límites de localidad.",
+  calles: "Sectores catastrales del universo del índice.",
+  minutos: "Minutos a pie por la malla vial, a 80 m por minuto. Fuente: ILSIS V2, dato preliminar 2026.",
+  puntos: "Nota por cercanía a colegios públicos, inmediatez. Fuente: ILSIS V2, dato preliminar 2026.",
+  efi: "Componente de eficiencia, inmediatez. Fuente: ILSIS V2, dato preliminar 2026.",
+  equi: "Componente de equidad, inmediatez. Fuente: ILSIS V2, dato preliminar 2026.",
+  seg: "Componente de seguridad, inmediatez. Fuente: libros ILSIS, Consejería de Paz, Víctimas y Reconciliación.",
+  dec: "Grupo (decil) del ILSIS V2 en inmediatez. Fuente: ILSIS V2, dato preliminar 2026.",
+  pesos: "", ejemplo: "Grupo (decil) del ILSIS V2 en inmediatez. Fuente: ILSIS V2, dato preliminar 2026."
+};
+let etapaPesos = "inmediatez";
+function pintarMapa(e) {
+  let f, op = () => 1;
+  if (e === "gris" || e === "calles") f = () => "var(--base)";
+  else if (e === "minutos") f = i => GRIS[Math.min(4, Math.floor(minCol[i] / 5))];
+  else if (e === "puntos") f = i => porDec(nota(D.caminando.colegios_pub[i]));
+  else if (e === "efi") f = i => porDec(M.componentes.eficiencia[i]);
+  else if (e === "equi") f = i => porDec(M.componentes.equidad[i]);
+  else if (e === "seg") f = i => porDec(M.componentes.seguridad[i]);
+  else if (e === "pesos") f = i => DEC[D.etapas[etapaPesos].decil[i] - 1];
+  else { f = i => DEC[EI.decil[i] - 1]; if (e === "ejemplo") op = i => i === iEj ? 1 : .22; }
+  paths.forEach((p, i) => { p.setAttribute("fill", f(i)); p.style.opacity = op(i); });
+  const ley = LEY[e]; $("ley").hidden = !ley; if (ley) $("ley").innerHTML = ley;
+  $("pie").textContent = e === "pesos" ? `Grupo (decil) del ILSIS V2 en ${D.etapas[etapaPesos].nombre.toLowerCase()}. Fuente: ILSIS V2, dato preliminar 2026.` : PIE[e] || "";
+  $("g-x").innerHTML = e === "ejemplo" ? `<circle cx="${sEj.x}" cy="${sEj.y}" r="70" fill="none" stroke="#2C2A25" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${sEj.x}" cy="${sEj.y}" r="14" fill="#2C2A25"/>` : "";
+  irA(e === "ejemplo" ? [sEj.x - 520, sEj.y - 900, 1040, 1800] : [0, 0, W, H]);
+}
+let vb = [0, 0, W, H], anim;
+function irA(dest) {
+  cancelAnimationFrame(anim); const ini = vb.slice(), t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 900;
+  const paso = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); vb = ini.map((v, j) => v + (dest[j] - v) * e); svg.setAttribute("viewBox", vb.join(" ")); if (k < 1) anim = requestAnimationFrame(paso); };
+  anim = requestAnimationFrame(paso);
+}
+
+// curva minutos → puntos
+function curva(minutos) {
+  const X = m => 34 + m * 9.2, Y = v => 128 - v * 1.1, mp = P90 / MPM, m0 = MIN / MPM;
+  const pts = nota(minutos * MPM);
+  $("curva").innerHTML = `<line class="eje" x1="34" y1="128" x2="310" y2="128"/><line class="eje" x1="34" y1="18" x2="34" y2="128"/>
+${[0, 50, 100].map(v => `<text x="28" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join("")}
+${[0, 10, 20, 30].map(m => `<text x="${X(m)}" y="144" text-anchor="middle">${m} min</text>`).join("")}
+<line x1="${X(mp)}" y1="18" x2="${X(mp)}" y2="128" stroke="#B9AFA4" stroke-dasharray="3 3"/><text x="${X(mp) + 4}" y="26">límite: ${nf(mp, 0)} min</text>
+<polyline class="ln" points="${X(m0)},${Y(100)} ${X(mp)},${Y(0)} ${X(30)},${Y(0)}"/>
+<circle cx="${X(minutos)}" cy="${Y(pts)}" r="6" fill="#2C2A25" stroke="#fff" stroke-width="2"/>`;
+  $("l-min").textContent = nf(minutos); $("l-pts").textContent = nf(Math.round(pts));
+}
+$("desliza").addEventListener("input", e => curva(+e.target.value)); curva(10);
+
+// servicios
+const pesoServ = Object.fromEntries(M.ponderacion.find(p => p.nombre === "servicios").terminos.map(([c, w]) => [c.replace(/^n_/, ""), w]));
+const etiq = Object.fromEntries(M.variables.map(v => [v.clave, v.etiqueta]));
+$("n-serv").textContent = nf(Object.keys(pesoServ).length);
+$("chips-serv").innerHTML = Object.entries(pesoServ).sort((a, b) => b[1] - a[1]).map(([c, w]) => `<li class="${w === 1 ? "alta" : ""}">${etiq[c]}</li>`).join("");
+
+// pesos por momento
+const NOM = {eficiencia: "Eficiencia", equidad: "Equidad", seguridad: "Seguridad"}, COL = {eficiencia: "c1", equidad: "c2", seguridad: "c3"};
+function pesos(k) {
+  etapaPesos = k; const il = D.etapas[k].modelo.ponderacion.find(p => p.nombre === "ilsis"), tot = il.terminos.reduce((a, [, w]) => a + w, 0);
+  const t = il.terminos.map(([c, w]) => ({c, p: 100 * w / tot}));
+  const nomEq = "Equidad";
+  $("pila-pesos").innerHTML = t.map(x => `<i class="${COL[x.c]}" style="width:${x.p}%">${nf(x.p)}%</i>`).join("");
+  $("ley-pesos").innerHTML = t.map(x => `<li><i class="${COL[x.c]}"></i><span>${x.c === "equidad" ? nomEq : NOM[x.c]}</span><b>${nf(x.p)}%</b></li>`).join("");
+  $("nota-pesos").textContent = k === "integracion" ? "En integración local la seguridad no desaparece: entra dentro de la eficiencia, junto con los servicios cercanos. La equidad mide cuánta población víctima, en Sisbén A y B o en subsistencia vive en el sector." : k === "inmediatez" ? "Inmediatez: los primeros días, cuando la persona acaba de llegar o de declarar." : "Emergencia: los meses siguientes, con el hogar ya inscrito como víctima.";
+  document.querySelectorAll("#seg-pesos button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  if (actual === "pesos") pintarMapa("pesos");
+}
+$("seg-pesos").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pesos(b.dataset.k); });
+
+// ejemplo
+const titulo = t => t.toLowerCase().split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+$("ej-nom").textContent = titulo(sEj.n);
+$("ej-loc").textContent = titulo(sEj.l);
+function ejemplo(lleno) {
+  const il = M.ponderacion.find(p => p.nombre === "ilsis").terminos;
+  const t = il.map(([c, w]) => ({c, w, v: M.componentes[c][iEj], a: w * M.componentes[c][iEj]}));
+  $("pila-ej").innerHTML = t.map(x => `<i class="${COL[x.c]}" style="width:${lleno ? x.a : 0}%">${nf(x.a, 1)}</i>`).join("");
+  $("ley-ej").innerHTML = t.map(x => `<li><i class="${COL[x.c]}"></i><span>${NOM[x.c]}: saca ${nf(x.v, 1)} × ${nf(100 * x.w)}%</span><b>${nf(x.a, 1)}</b></li>`).join("");
+  $("ej-tot").textContent = nf(EI.ilsis[iEj], 1);
+}
+ejemplo(false);
+
+// escenas al desplazarse
+let actual = null;
+const pasosEl = [...document.querySelectorAll(".paso")];
+const io = new IntersectionObserver(ents => ents.forEach(en => {
+  if (!en.isIntersecting) return;
+  pasosEl.forEach(p => p.classList.toggle("activo", p === en.target));
+  const e = en.target.dataset.e;
+  if (e !== actual) { actual = e; pintarMapa(e); }
+  if (e === "pesos") pesos(etapaPesos);
+  ejemplo(e === "ejemplo");
+}), {rootMargin: "-45% 0px -45% 0px"});
+pasosEl.forEach(p => io.observe(p));
+addEventListener("scroll", () => { const h = document.documentElement; $("progreso").style.width = 100 * h.scrollTop / (h.scrollHeight - h.clientHeight) + "%"; }, {passive: true});
+pintarMapa("gris");
+function temaBoton() { const osc = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark"; $("tema").textContent = osc ? "☀ Día" : "☾ Noche"; $("tema").setAttribute("aria-label", osc ? "Cambiar a modo día" : "Cambiar a modo noche"); }
+$("tema").addEventListener("click", () => { const h = document.documentElement, osc = (h.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark"; h.dataset.theme = osc ? "light" : "dark"; try { localStorage.setItem("ilsis-v2-tema", h.dataset.theme); } catch (e) {} temaBoton(); });
+if (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+temaBoton();
+</script>
+</body>
+</html>

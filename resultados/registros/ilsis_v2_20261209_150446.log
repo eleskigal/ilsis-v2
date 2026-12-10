@@ -1,0 +1,33 @@
+2026-12-09 15:04:46 | INFO     | ilsis_v2.flujo | ILSIS V2 2.0.1 · origen=interior · sectores v1222 · cruces=locales
+2026-12-09 15:04:46 | INFO     | ilsis_v2.flujo | distancias desde caché (huella 4654a5f586cb1be9)
+2026-12-09 15:04:46 | INFO     | ilsis_v2.flujo | calcular_distancias terminado en 0.0 s
+2026-12-09 15:04:48 | INFO     | ilsis_v2.calculo | inmediatez: 27 variables, 20 medidas caminando
+2026-12-09 15:04:48 | INFO     | ilsis_v2.calculo | inmediatez: ILSIS 15.7–74.9; decil 1 con 110 sectores
+2026-12-09 15:04:51 | INFO     | ilsis_v2.calculo | emergencia: 32 variables, 25 medidas caminando
+2026-12-09 15:04:51 | INFO     | ilsis_v2.calculo | emergencia: ILSIS 16.0–78.2; decil 1 con 110 sectores
+2026-12-09 15:04:51 | WARNING  | ilsis_v2.controles | aviso · integracion.equidad · pesos suman 1 · suma = 1.000200
+2026-12-09 15:04:52 | INFO     | ilsis_v2.calculo | integracion: 33 variables, 23 medidas caminando
+2026-12-09 15:04:52 | INFO     | ilsis_v2.calculo | integracion: ILSIS 7.1–87.2; decil 1 con 110 sectores
+2026-12-09 15:04:56 | INFO     | ilsis_v2.salidas | libro ILSIS_V2.xlsx con 6 hojas
+2026-12-09 15:04:56 | INFO     | ilsis_v2.salidas | escribir terminado en 4.1 s
+2026-12-09 15:04:56 | INFO     | ilsis_v2.flujo | ILSIS V2 terminado en 10.1 s · 171 controles, 2 avisos
+2026-12-09 15:04:56 | INFO     | ilsis_v2.flujo | ILSIS V2 2.0.1 · origen=centroide · sectores v1222 · cruces=locales
+2026-12-09 15:04:56 | INFO     | ilsis_v2.flujo | distancias desde caché (huella cbda8a8cdae85fe2)
+2026-12-09 15:04:56 | INFO     | ilsis_v2.flujo | calcular_distancias terminado en 0.0 s
+2026-12-09 15:04:57 | INFO     | ilsis_v2.calculo | inmediatez: 27 variables, 20 medidas caminando
+2026-12-09 15:04:57 | INFO     | ilsis_v2.calculo | inmediatez: ILSIS 15.2–74.9; decil 1 con 110 sectores
+2026-12-09 15:04:57 | INFO     | ilsis_v2.calculo | emergencia: 32 variables, 25 medidas caminando
+2026-12-09 15:04:57 | INFO     | ilsis_v2.calculo | emergencia: ILSIS 15.8–78.2; decil 1 con 110 sectores
+2026-12-09 15:04:57 | WARNING  | ilsis_v2.controles | aviso · integracion.equidad · pesos suman 1 · suma = 1.000200
+2026-12-09 15:04:58 | INFO     | ilsis_v2.calculo | integracion: 33 variables, 23 medidas caminando
+2026-12-09 15:04:58 | INFO     | ilsis_v2.calculo | integracion: ILSIS 7.0–87.2; decil 1 con 110 sectores
+2026-12-09 15:04:58 | INFO     | ilsis_v2.flujo | ILSIS V2 terminado en 2.0 s · 171 controles, 2 avisos
+2026-12-09 15:05:12 | INFO     | ilsis_v2.mapas | mapas: ilsis_v2_mapas.gpkg con 1171 sectores y 19 localidades; 24 imágenes
+2026-12-09 15:05:12 | INFO     | ilsis_v2.mapas | escribir terminado en 16.0 s
+2026-12-09 15:05:12 | INFO     | ilsis_v2 | salida parquet_inmediatez: ilsis_v2_inmediatez.parquet
+2026-12-09 15:05:12 | INFO     | ilsis_v2 | salida parquet_emergencia: ilsis_v2_emergencia.parquet
+2026-12-09 15:05:12 | INFO     | ilsis_v2 | salida parquet_integracion: ilsis_v2_integracion.parquet
+2026-12-09 15:05:12 | INFO     | ilsis_v2 | salida excel: ILSIS_V2.xlsx
+2026-12-09 15:05:12 | INFO     | ilsis_v2 | salida manifiesto: ILSIS_V2_manifiesto.json
+2026-12-09 15:05:12 | INFO     | ilsis_v2 | salida mapas: mapas/ilsis_v2_mapas.gpkg
+2026-12-09 15:05:12 | INFO     | ilsis_v2 | salida imagenes: mapas/png (24)

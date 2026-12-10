@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>try { const t = localStorage.getItem("ilsis-v2-tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta ILSIS V2</title>
+<meta name="claude:search" content="Visor interactivo del ILSIS V2 de Bogotá para decidir dónde ubicar servicios de atención a víctimas. Mapa con malla vial y rutas a pie por las calles, desglose del puntaje de cada sector catastral (eficiencia, equidad y seguridad), ranking filtrable por localidad, punto de prueba para estimar el puntaje en cualquier lugar y comparador de candidatos con descarga en CSV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Oswald:wght@400;500&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE trabajo: herramienta para decidir dónde ubicar un servicio; sobria, precisa y rápida de operar
+   IDEA aplicación de navegación: el mapa manda, el panel lateral responde (sector, ranking, comparar) y el puntaje se abre para mostrar su lógica
+   PICTURE mapa a pantalla completa con calles y rutas a pie; buscador y modo sobre el mapa; panel con pestañas
+   COLOUR tema Bogotá: blanco y tinta #2C2A25; rojo #E4032E solo en puntos que se pierden y decil 1; grises para componentes
+   TYPE Montserrat para títulos y cifras, Playfair Display para leer, Oswald para etiquetas
+   LAYOUT escritorio: barra superior delgada, mapa y panel ocupan la altura de la ventana; teléfono: mapa arriba y panel debajo */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#1F1E1B);--ink:light-dark(#2C2A25,#F1EEE9);--t2:light-dark(#4A4A42,#D3CCC2);--lab:light-dark(#6B6659,#A89F93);--rule:light-dark(#D8D0C7,#3D3A35);--wash:light-dark(#F1F1F1,#2A2925);--mapa:light-dark(#F6F4F1,#262521);--rojo:#E4032E;--c1:light-dark(#2C2A25,#F1EEE9);--c2:light-dark(#7A746A,#A89F93);--c3:light-dark(#B9AFA4,#6B6659);--foco:light-dark(#2C2A25,#FAB62D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;overflow-x:clip}
+button{font-family:Montserrat,Arial,sans-serif}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.kick{font:500 12px/1.3 Oswald,"Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--lab);margin:0 0 4px}
+/* barra superior */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:12px max(2vw,14px);border-bottom:1px solid var(--rule)}
+.top .tit{flex:1 1 360px}
+h1{font:500 clamp(18px,1.5vw,22px)/1.15 Montserrat,Arial,sans-serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.formula{display:flex;align-items:center;gap:8px;flex:0 1 auto}
+.formula .f{display:flex;align-items:baseline;gap:6px;border-top:3px solid var(--c1);padding-top:4px;font:500 12px/1.2 Montserrat,sans-serif;color:var(--t2);white-space:nowrap}
+.formula .f b{font:500 20px/1 Montserrat,sans-serif;color:var(--ink)}
+.formula .mas{font:500 16px Montserrat,sans-serif;color:var(--lab)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:500 14px/1 Montserrat,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true],.btn.prim{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:hover,.btn:hover{border-color:var(--ink)}
+.seg button:disabled,.btn:disabled{color:var(--lab);cursor:not-allowed;opacity:.7}
+.btn.chico{min-height:36px;padding:0 12px;font-size:13px}
+/* área de trabajo */
+.app{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:calc(100vh - var(--alto-top,76px));min-height:560px}
+.mapa{position:relative;background:var(--mapa);overflow:hidden;touch-action:none}
+.mapa>svg,.mapa>canvas{position:absolute;inset:0;width:100%;height:100%}
+#svg{cursor:grab}#svg.arr{cursor:grabbing}#svg.punto{cursor:crosshair}
+#arriba,#calles{pointer-events:none}
+.sec{stroke:var(--mapa);stroke-width:.4;vector-effect:non-scaling-stroke}
+.sec:hover{stroke:var(--ink);stroke-width:1.2}
+.loc{fill:none;stroke:var(--t2);stroke-width:1;vector-effect:non-scaling-stroke}
+.sel{fill:none;stroke:var(--ink);stroke-width:3;vector-effect:non-scaling-stroke}
+.alt{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.lin{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:2 4;vector-effect:non-scaling-stroke}
+.rt{fill:none;stroke:var(--t2);stroke-width:1.6;opacity:.55;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.rtc{fill:none;stroke:var(--bg);stroke-width:8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.rth{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.eti{font-family:Montserrat,Arial,sans-serif;font-weight:600;fill:var(--ink);stroke:var(--bg);paint-order:stroke;stroke-linejoin:round}
+.flota{position:absolute;background:color-mix(in srgb,var(--bg) 95%,transparent);border-radius:12px;border:1px solid var(--rule)}
+.busca{left:12px;top:12px;width:min(360px,calc(100% - 80px));padding:6px;display:flex;flex-direction:column;gap:6px}
+.busca input{font:500 16px Montserrat,Arial,sans-serif;min-height:44px;width:100%;padding:0 14px;border-radius:22px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.res{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.res:empty{display:none}
+.res li{padding:10px 12px;border-radius:8px;cursor:pointer;font:500 14px/1.3 Montserrat,sans-serif}
+.res li small{display:block;color:var(--lab);font-size:12px}
+.res li[aria-selected=true],.res li:hover{background:var(--wash)}
+.busca .seg button{min-height:40px;padding:0 12px;font-size:13px;flex:1}
+.zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 20px Montserrat,sans-serif;cursor:pointer}
+.ley{left:12px;bottom:12px;padding:10px 12px;font:500 12px/1.2 Montserrat,sans-serif;color:var(--t2);max-width:calc(100% - 24px)}
+.ley .seg{margin-bottom:8px}.ley .seg button{min-height:32px;padding:0 10px;font-size:12px}
+.ley .esc{display:flex;margin:6px 0 4px}.ley .esc i{width:22px;height:10px}
+.ley .esc i:first-child{border-radius:5px 0 0 5px}.ley .esc i:last-child{border-radius:0 5px 5px 0}
+.ley .ext{display:flex;justify-content:space-between}
+.aviso{left:50%;bottom:12px;transform:translateX(-50%);padding:10px 14px;font:500 13px/1.35 Montserrat,sans-serif;color:var(--ink);max-width:min(420px,calc(100% - 24px));text-align:center}
+.aviso:empty{display:none}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:500 13px/1.35 Montserrat,sans-serif;padding:6px 10px;border-radius:6px;max-width:260px;display:none}
+/* panel */
+.panel{border-left:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--rule);flex:none}
+.tabs button{flex:1;min-height:48px;border:0;border-bottom:3px solid transparent;background:none;color:var(--lab);font:500 14px Montserrat,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs .cnt{display:inline-block;min-width:20px;padding:2px 6px;margin-left:6px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12px}
+.tabs .cnt:empty{display:none}
+.vista{overflow:auto;padding:18px 20px 28px;flex:1}
+.vista[hidden]{display:none}
+.vista h2{font:500 22px/1.15 Montserrat,Arial,sans-serif;margin:0}
+.meta{font:500 13px/1.4 Montserrat,sans-serif;color:var(--lab);margin:4px 0 12px}
+.atras{background:none;border:0;padding:0 0 10px;color:var(--t2);font:500 13px Montserrat,sans-serif;cursor:pointer;min-height:32px}
+.score{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.num{font:500 clamp(44px,4.4vw,56px)/.9 Montserrat,Arial,sans-serif;letter-spacing:-.03em}
+.num small{font-size:18px;font-weight:600;color:var(--lab);letter-spacing:0}
+.chip{display:inline-flex;align-items:center;gap:8px;font:500 14px/1 Montserrat,sans-serif;padding:8px 12px;border-radius:16px;background:var(--wash)}
+.chip i{width:14px;height:14px;border-radius:7px}
+.sub{font:500 14px/1.45 Montserrat,sans-serif;color:var(--t2);margin:10px 0 0}
+.sub b{color:var(--ink)}
+.acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pila{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--wash);margin:12px 0 6px}
+.pila i{height:100%}.pila i+i{border-left:2px solid var(--bg)}
+.comp{border-bottom:1px solid var(--rule)}
+.comp summary{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;cursor:pointer;list-style:none;min-height:44px}
+.comp summary::-webkit-details-marker{display:none}
+.comp summary .sw{width:14px;height:14px;border-radius:7px}
+.comp summary .t{font:500 15px/1.3 Montserrat,sans-serif}
+.comp summary .t em{font-style:normal;font-weight:500;color:var(--lab);font-size:12px;display:block}
+.comp summary .p{font:500 17px/1.1 Montserrat,sans-serif;text-align:right;white-space:nowrap}
+.comp summary .p em{font-style:normal;font-weight:500;color:var(--lab);font-size:12px;display:block}
+.comp summary::after{content:"Ver variables ▾";grid-column:2/-1;font:500 12px Montserrat,sans-serif;color:var(--lab)}
+.comp[open] summary::after{content:"Ocultar variables ▴"}
+.var{display:grid;grid-template-columns:minmax(0,1fr) 88px 30px;gap:2px 10px;align-items:center;padding:6px 0 6px 24px;font:500 13px/1.3 Montserrat,sans-serif;color:var(--t2)}
+.var b{color:var(--ink);font-weight:600}
+.var .bar,.fila .bar{height:6px;border-radius:3px;background:var(--wash);position:relative}
+.var .bar i,.fila .bar i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:var(--ink)}
+.var .v{text-align:right;font-weight:600;color:var(--ink)}
+.pierde{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--wash);font:500 13px/1.45 Montserrat,sans-serif;color:var(--t2)}
+.pierde b{color:var(--ink)}
+.pierde ol{margin:6px 0 0;padding-left:20px}
+.pierde .r{color:var(--rojo);font-weight:600;white-space:nowrap}
+h3{font:500 13px/1.2 Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--lab);margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--rule)}
+button.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;padding:8px;margin:0;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+button.tr[aria-pressed=true]{background:var(--wash);border-radius:6px}
+.tr .nom{font:500 14px/1.3 Montserrat,sans-serif}
+.tr .min{font:500 16px/1.2 Montserrat,sans-serif;text-align:right;white-space:nowrap}
+.tr .m{font:500 12px/1.3 Montserrat,sans-serif;color:var(--lab)}
+.tr .pt{font:500 12px/1.3 Montserrat,sans-serif;text-align:right;white-space:nowrap}
+.barra{grid-column:1/-1;position:relative;height:6px;margin-top:4px;background:var(--wash);border-radius:3px}
+.barra i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:var(--ink)}
+.alts button,.fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:10px 4px;color:var(--ink);cursor:pointer;min-height:44px;font:500 14px/1.3 Montserrat,sans-serif}
+.fila[aria-current=true]{background:var(--wash);border-radius:6px}
+.alts .n,.fila .n{min-width:30px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);font:500 13px/26px Montserrat,sans-serif;text-align:center;padding:0 6px}
+.fila .n{background:none;color:var(--ink);border:1px solid var(--rule)}
+.alts .t em,.fila .t em{font-style:normal;color:var(--lab);font-size:12px;display:block}
+.alts .g,.fila .g{font:500 15px Montserrat,sans-serif;white-space:nowrap;text-align:right}
+.fila .bar{grid-column:2/-1}
+.filtros{display:grid;gap:10px;margin-bottom:12px}
+.filtros label,.filtros>span{font:500 12px/1 Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--lab);display:block;margin-bottom:6px}
+.filtros select{font:500 15px Montserrat,sans-serif;min-height:44px;width:100%;padding:0 10px;border-radius:12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.nota{font:500 12px/1.5 Montserrat,sans-serif;color:var(--lab);margin:12px 0 0}
+.vacio{font:500 14px/1.5 Montserrat,sans-serif;color:var(--t2);background:var(--wash);border-radius:12px;padding:16px}
+.tabla{overflow-x:auto;margin:0 -4px}
+.cmp{border-collapse:collapse;font:500 13px/1.3 Montserrat,sans-serif;width:100%}
+.cmp th,.cmp td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.cmp th:first-child,.cmp td:first-child{text-align:left;white-space:normal;color:var(--t2)}
+.cmp thead th{font:500 13px Montserrat,sans-serif;color:var(--ink);vertical-align:bottom;border-bottom:2px solid var(--ink);white-space:normal;text-align:right}
+.cmp thead small{display:block;font-weight:500;color:var(--lab);font-size:11px}
+.cmp .mejor{font-weight:600;color:var(--ink);background:var(--wash)}
+.cmp .quitar{border:0;background:none;color:var(--lab);cursor:pointer;font:500 12px Montserrat,sans-serif;min-height:32px;padding:0}
+.fuente{font:500 12px/1.55 Montserrat,sans-serif;color:var(--lab);padding:14px max(2vw,14px) 24px;max-width:120ch;margin:0}
+.ayuda{font:500 13px/1.45 Montserrat,sans-serif;color:var(--t2)}
+.ayuda ol{margin:6px 0 0;padding-left:20px}
+/* capa visual: vidrio, sombras y degradados (excepción autorizada para este visor) */
+:root{--lienzo:linear-gradient(160deg,light-dark(#F6F5F2,#1B1A18) 0%,light-dark(#ECEAE6,#22201D) 100%);--sombra:0 1px 2px light-dark(rgba(44,42,37,.06),rgba(0,0,0,.3)),0 12px 32px -8px light-dark(rgba(44,42,37,.16),rgba(0,0,0,.5));--sombra-s:0 1px 2px light-dark(rgba(44,42,37,.08),rgba(0,0,0,.3)),0 6px 16px -6px light-dark(rgba(44,42,37,.18),rgba(0,0,0,.45));--vidrio:light-dark(rgba(255,255,255,.72),rgba(38,37,33,.72));--borde-v:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.08))}
+body{background:var(--lienzo);background-attachment:fixed}
+.top{border-bottom:0;padding:14px max(2vw,18px) 10px}
+.app{gap:14px;padding:0 14px 14px}
+.mapa{border-radius:24px;box-shadow:var(--sombra);border:1px solid var(--borde-v)}
+.panel{background:var(--bg);border:1px solid var(--borde-v);border-radius:24px;box-shadow:var(--sombra)}
+.flota{background:var(--vidrio);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--borde-v);border-radius:18px;box-shadow:var(--sombra-s)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.flota{background:var(--bg)}}
+.zoom button{background:var(--vidrio);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--borde-v);box-shadow:var(--sombra-s)}
+.busca input{border-color:transparent;background:var(--bg);box-shadow:inset 0 0 0 1px var(--rule)}
+.tabs{margin:10px 12px 0;padding:4px;gap:4px;border:0;border-radius:16px;background:var(--wash)}
+.tabs button{border-bottom:0;border-radius:12px;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:var(--sombra-s)}
+.seg button[aria-pressed=true],.btn.prim{background:linear-gradient(180deg,light-dark(#45423A,#FFFFFF),light-dark(#2C2A25,#E4DED6));box-shadow:var(--sombra-s)}
+.score-card{margin:4px 0 0;padding:16px;border-radius:20px;background:linear-gradient(150deg,light-dark(#FFFFFF,#2A2925),light-dark(#F3F1EE,#24231F));border:1px solid var(--rule);box-shadow:var(--sombra-s)}
+.lectura{font:500 15px/1.5 Montserrat,sans-serif;color:var(--ink);margin:12px 0 0}
+.lectura b{font-weight:600}
+.lectura .r{color:var(--rojo);font-weight:600}
+.que{font:500 13px/1.5 Montserrat,sans-serif;color:var(--t2);margin:0 0 8px 24px;padding:10px 12px;border-radius:10px;background:var(--wash)}
+.tit-f{display:flex;align-items:center;gap:12px}.tit-f h1{flex:0 1 auto}.btn-q{flex:none;font:500 13px/1 Montserrat,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--borde-v);background:var(--vidrio);color:var(--ink);cursor:pointer;box-shadow:var(--sombra-s);white-space:nowrap}
+dialog.intro{max-width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;padding:28px;border:1px solid var(--borde-v);border-radius:28px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(20,18,15,.45)}
+dialog.intro::backdrop{background:rgba(30,28,24,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.intro h2{font:500 26px/1.15 Montserrat,sans-serif;margin:4px 0 10px}
+.intro p{font:400 17px/1.55 "Playfair Display",Georgia,serif;margin:0 0 12px;color:var(--t2)}
+.intro p b{color:var(--ink)}
+.pasos{list-style:none;margin:16px 0;padding:0;display:grid;gap:10px}
+.pasos li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:12px;border-radius:16px;background:var(--wash);font:500 14px/1.45 Montserrat,sans-serif;color:var(--t2)}
+.pasos li b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+.pasos .k{width:36px;height:36px;border-radius:18px;background:var(--ink);color:var(--bg);font:500 16px/36px Montserrat,sans-serif;text-align:center}
+.glosa{margin:8px 0 0;border-top:1px solid var(--rule)}
+.glosa summary{cursor:pointer;font:500 14px Montserrat,sans-serif;padding:12px 0;min-height:44px}
+.glosa dl{margin:0;font:500 14px/1.5 Montserrat,sans-serif;color:var(--t2)}
+.glosa dt{font-weight:600;color:var(--ink);margin-top:10px}
+.glosa dd{margin:2px 0 0}
+/* letra delgada, blanco hueso y retícula de 8 px (pedido de Julián, 10 de diciembre de 2026) */
+:root{--bg:light-dark(#FFFDF8,#1F1E1B);--wash:light-dark(#F2EDE4,#2A2925);--mapa:light-dark(#F4EFE6,#262521);--rule:light-dark(#E2DACE,#3D3A35);--lienzo:linear-gradient(165deg,light-dark(#F7F3EB,#1B1A18) 0%,light-dark(#EFE9DE,#22201D) 100%);--vidrio:light-dark(rgba(255,253,248,.74),rgba(38,37,33,.72))}
+b,strong{font-weight:600}
+h1{font-weight:400;font-size:clamp(18px,1.55vw,24px);letter-spacing:-.01em}
+.top{padding:20px 24px 16px;gap:16px 32px}
+.app{gap:20px;padding:0 20px 20px}
+.vista{padding:24px 28px 40px}
+.vista h2{font-weight:400;font-size:26px;letter-spacing:-.01em}
+h3{margin:40px 0 16px;padding-top:0;border-top:0;font-weight:400;letter-spacing:.08em}
+.formula .f b{font-weight:300;font-size:24px}
+.seg button,.btn{font-weight:500}
+.score-card{padding:24px;border-radius:24px;margin-top:8px}
+.veredicto{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:500 15px/1.3 Montserrat,sans-serif;margin:0 0 16px;color:var(--ink)}
+.veredicto span{color:var(--lab);font-weight:400}
+.nv{width:12px;height:12px;border-radius:6px;flex:none}
+.nv1{background:var(--rojo)}.nv2{background:light-dark(#E8737F,#E8737F)}.nv3{background:var(--c3)}.nv4{background:var(--rule);box-shadow:inset 0 0 0 1px var(--lab)}
+.score{align-items:center;gap:16px}
+.num{font:300 clamp(64px,6vw,84px)/.9 Montserrat,Arial,sans-serif;letter-spacing:-.04em}
+.de{font:400 13px/1.3 Montserrat,sans-serif;color:var(--lab)}
+.lectura{font:400 15px/1.6 Montserrat,sans-serif;margin:16px 0 0;color:var(--t2)}
+.lectura b{font-weight:600;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
+.tile{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:16px;background:var(--wash)}
+.tile:last-child{grid-column:1/-1}
+.tile span{font:400 11px/1.2 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--lab)}
+.tile b{display:flex;align-items:center;gap:8px;font:300 32px/1 Montserrat,sans-serif;color:var(--ink)}
+.tile b.r{color:var(--rojo)}
+.tile b i{width:14px;height:14px;border-radius:7px}
+.tile em{font:400 12px/1.4 Montserrat,sans-serif;font-style:normal;color:var(--t2)}
+.acc{gap:8px;margin-top:24px}
+.comp summary{padding:16px 0}
+.comp summary .t,.comp summary .p{font-weight:500}
+.var{padding:8px 0 8px 24px;font-weight:400}
+.pierde{padding:16px;border-radius:16px;margin-top:16px}
+.que{font-weight:400}
+.intro h2{font-weight:400;font-size:30px;letter-spacing:-.01em}
+.pasos li{padding:16px;gap:16px}
+.pasos li b{font-weight:600}
+.pasos .k{font-weight:400}
+.tr .nom{font-weight:400}.tr .min,.alts .g,.fila .g{font-weight:500}
+/* 10 dic: fondo casi blanco, vidrio en pestañas y botones, fórmula sin líneas, vista de barras */
+:root{--lienzo:linear-gradient(165deg,light-dark(#FCFBF8,#1B1A18) 0%,light-dark(#F7F5F0,#22201D) 100%);--bg:light-dark(#FFFEFC,#1F1E1B)}
+.formula .f{border-top:0!important;padding-top:0;align-items:center}
+.formula .f::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--cc);align-self:center;flex:none}
+.formula .mas{font-weight:300}
+.panel{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.tabs{background:var(--vidrio);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--borde-v);box-shadow:var(--sombra-s)}
+.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--bg) 90%,transparent)}
+.seg button,.btn{background:var(--vidrio);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:var(--borde-v);box-shadow:var(--sombra-s)}
+.seg button[aria-pressed=true],.btn.prim{color:var(--bg)}
+.vistamapa{position:absolute;right:12px;bottom:12px;padding:4px;display:flex;gap:4px;z-index:3}
+.vistamapa button{min-height:36px;padding:0 14px;font-size:13px;border:0;box-shadow:none;background:transparent}
+.vistamapa button[aria-pressed=true]{background:linear-gradient(180deg,light-dark(#45423A,#FFFFFF),light-dark(#2C2A25,#E4DED6));color:var(--bg);box-shadow:var(--sombra-s)}
+.mapa.en-barras .busca,.mapa.en-barras .ley,.mapa.en-barras .zoom,.mapa.en-barras .tip{display:none}
+.barras{position:absolute;inset:0;overflow:auto;padding:72px 32px 32px;background:var(--bg);z-index:2}
+.barras[hidden]{display:none}
+.barras h2{font:400 22px/1.25 Montserrat,sans-serif;letter-spacing:-.01em;margin:0 0 8px}
+.barras .b-cab p{font:400 14px/1.5 Montserrat,sans-serif;color:var(--t2);margin:0 0 16px;max-width:70ch}
+.b-ley{display:flex;flex-wrap:wrap;gap:8px 20px;font:400 13px Montserrat,sans-serif;color:var(--t2);margin-bottom:16px}
+.b-ley i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px;vertical-align:-1px}
+.b-lista{list-style:none;margin:0;padding:0}
+.b-lista button{display:grid;grid-template-columns:36px minmax(140px,30%) minmax(0,1fr) 48px;gap:12px;align-items:center;width:100%;padding:8px 8px;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer;text-align:left;font:400 14px/1.25 Montserrat,sans-serif;min-height:48px}
+.b-lista button:hover,.b-lista button[aria-current=true]{background:var(--wash)}
+.b-n{font:400 13px Montserrat,sans-serif;color:var(--lab);text-align:right}
+.b-t em{display:block;font-style:normal;font-size:12px;color:var(--lab)}
+.b-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--wash)}
+.b-bar i{height:100%}.b-bar i+i{border-left:2px solid var(--bg)}
+.b-v{font:500 16px Montserrat,sans-serif;text-align:right}
+.b-eje{display:grid;grid-template-columns:36px minmax(140px,30%) minmax(0,1fr) 48px;gap:12px;padding:4px 8px;font:400 11px Montserrat,sans-serif;color:var(--lab)}
+.b-eje span:nth-child(3){display:flex;justify-content:space-between}
+@media(max-width:600px){.vistamapa{left:8px;transform:none;top:auto;bottom:auto;top:118px}.barras{padding:64px 12px 24px}.mapa.en-barras .vistamapa{top:12px}.b-lista button,.b-eje{grid-template-columns:28px minmax(0,1fr) 44px;}.b-lista .b-bar{grid-column:2/-1;grid-row:2}.b-eje{display:none}}
+/* botones oscuros también en vidrio */
+.seg button[aria-pressed=true],.btn.prim,.vistamapa button[aria-pressed=true],.pasos .k{background:light-dark(rgba(44,42,37,.66),rgba(241,238,233,.7));-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid light-dark(rgba(255,255,255,.28),rgba(255,255,255,.4));color:light-dark(#FFFEFC,#1F1E1B);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),var(--sombra-s)}
+.seg button[aria-pressed=true]:hover,.btn.prim:hover{background:light-dark(rgba(44,42,37,.78),rgba(241,238,233,.82))}
+/* panel de resultados flotando en vidrio casi transparente sobre el mapa (escritorio) */
+.panel{background:light-dark(rgba(255,254,252,.42),rgba(31,30,27,.5));-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),var(--sombra)}
+.tabs{background:light-dark(rgba(255,255,255,.22),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid light-dark(rgba(255,255,255,.6),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.tabs button[aria-selected=true]{background:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),var(--sombra-s)}
+.score-card{background:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.05));border:1px solid light-dark(rgba(255,255,255,.75),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),var(--sombra-s)}
+.tile,.pierde,.que,.vacio{background:light-dark(rgba(255,255,255,.38),rgba(255,255,255,.05));border:1px solid light-dark(rgba(255,255,255,.6),rgba(255,255,255,.08))}
+.pila,.barra,.var .bar,.fila .bar{background:light-dark(rgba(44,42,37,.08),rgba(255,255,255,.1))}
+button.tr[aria-pressed=true],.fila[aria-current=true]{background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.08))}
+.comp,button.tr,.alts button,.fila{border-bottom-color:light-dark(rgba(44,42,37,.1),rgba(255,255,255,.08))}
+@media(min-width:1061px){
+.app{grid-template-columns:minmax(0,1fr);position:relative}
+.mapa{grid-area:1/1}
+.panel{grid-area:1/1;justify-self:end;align-self:stretch;width:440px;margin:12px;z-index:4;min-height:0}
+.zoom{right:464px}.mapa .vistamapa{right:464px}
+.aviso{left:calc(50% - 226px)}
+.barras{right:452px;border-radius:24px 0 0 24px}
+}
+.eti-l{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:500;letter-spacing:.14em;fill:var(--lab);stroke:var(--mapa);paint-order:stroke;stroke-linejoin:round;text-anchor:middle;opacity:.9}
+.eti-v{font-family:Montserrat,Arial,sans-serif;font-weight:500;fill:var(--t2);stroke:var(--mapa);paint-order:stroke;stroke-linejoin:round;text-anchor:middle;font-style:italic}
+.capas{right:64px;top:12px;width:280px;padding:14px 14px 8px;z-index:5}
+.capas[hidden]{display:none}
+.capas label{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;padding:8px 0;border-top:1px solid light-dark(rgba(44,42,37,.08),rgba(255,255,255,.08));cursor:pointer;font:400 12px/1.4 Montserrat,sans-serif;color:var(--t2)}
+.capas label b{display:block;font-weight:500;font-size:14px;color:var(--ink)}
+.capas input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ink)}
+.zoom button svg{display:block;margin:auto}
+@media(min-width:1061px){.capas{right:516px}}
+.momento{display:flex;flex-direction:column;gap:6px}
+.mom-l,.f-l{font:500 11px/1.2 Oswald,"Arial Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--lab)}
+.f-l{margin-right:4px;align-self:center}
+.etapa-d{flex-basis:100%;margin:2px 0 0;max-width:880px;font:400 14px/1.5 Montserrat,sans-serif;color:var(--t2)}
+.etapa-d b{font-weight:500;color:var(--ink)}
+.arr{margin:16px 0 4px;padding:16px;border-radius:16px;background:light-dark(rgba(255,255,255,.38),rgba(255,255,255,.05));border:1px solid light-dark(rgba(255,255,255,.6),rgba(255,255,255,.08))}
+.arr h4{margin:0 0 6px;font:500 15px/1.3 Montserrat,sans-serif;color:var(--ink)}
+.arr p{margin:0 0 10px;font:400 14px/1.5 Montserrat,sans-serif;color:var(--t2)}
+.arr p b{font-weight:600;color:var(--ink)}
+.arr-t{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.arr-t li{display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:12px;background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.06));font:400 11px/1.3 Montserrat,sans-serif;color:var(--lab)}
+.arr-t li b{font:500 14px/1.2 Montserrat,sans-serif;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.arr-t li em{font-style:normal;font-weight:500}
+.arr-t li.si em{color:var(--ink)}
+.arr-t li.no{opacity:.6}
+.arr .nota{font-size:11px;margin:0}
+@media(max-width:600px){.arr-t{grid-template-columns:repeat(2,1fr)}.momento{min-width:0;max-width:100%}.formula{flex-wrap:wrap;row-gap:6px;column-gap:14px;max-width:100%}.formula .f-l{flex-basis:100%}.formula .mas{display:none}.formula .f{white-space:nowrap}}
+.ley .esc button{flex:1 1 0;width:22px;height:14px;padding:0;border:0;cursor:pointer;transition:transform .15s,opacity .15s}
+.ley .esc button:first-child{border-radius:7px 0 0 7px}.ley .esc button:last-child{border-radius:0 7px 7px 0}
+.ley .esc button:hover{transform:scaleY(1.35)}
+#esc-f:has([aria-pressed=true]) button[aria-pressed=false]{opacity:.28}
+.ley .esc button[aria-pressed=true]{transform:scaleY(1.5);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.esc-h{margin-top:4px;font:400 11px/1.4 Montserrat,sans-serif;color:var(--lab)}
+.lnk{background:none;border:0;padding:0;font:500 11px Montserrat,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer}
+a.btn-q{display:inline-flex;align-items:center;text-decoration:none}
+.tit-f{flex-wrap:wrap}
+.b-por{margin:0 0 14px;flex-wrap:wrap}
+.mini{display:none}
+@media(max-width:1060px){.mini{display:flex;left:8px;right:8px;bottom:8px;padding:10px 10px 10px 14px;gap:8px;align-items:center;z-index:3}.mini .m-t{flex:1;font:400 13px/1.35 Montserrat,sans-serif;color:var(--t2)}.mini .m-t b{display:block;font-weight:600;color:var(--ink);font-size:14px}.mini .btn{min-height:40px;padding:0 12px;font-size:13px}.ley{display:none}.mapa.ley-abierta .ley{display:block;bottom:108px}.vistamapa{right:auto;bottom:auto;left:8px;top:118px}.mapa.en-barras .vistamapa{top:12px}.barras{padding-bottom:88px}.aviso{bottom:auto;top:170px}}
+@media(max-width:1060px){.app{grid-template-columns:minmax(0,1fr);height:auto}.mapa{height:62vh;min-height:380px}.panel{overflow:visible}.vista{overflow:visible}.tabs{position:sticky;top:0;background:var(--bg);z-index:2}}
+@media(max-width:600px){.vista{padding:20px 16px 32px}.app{padding:0 10px 10px;gap:12px}.score-card{padding:18px}.tiles .tile b{font-size:26px}.formula .f{font-size:11px}.formula .f b{font-size:17px}.top{gap:8px}.top .seg{flex-wrap:nowrap;overflow-x:auto;width:100%}.top .seg button{flex:none}.busca{width:calc(100% - 76px)}.ley .esc i{width:15px}.ley{padding:6px 8px;bottom:8px;left:8px;font-size:11px;max-width:calc(100% - 16px)}.ley .seg{flex-wrap:nowrap;overflow-x:auto;margin-bottom:4px}.ley .seg button{min-height:30px;flex:none}.ley .ext,.ley-ruta{display:none!important}.var{grid-template-columns:minmax(0,1fr) 56px 28px;padding-left:10px}.aviso{bottom:auto;top:126px}}
+@media print{.busca,.zoom,.tabs{display:none}.app{height:auto}.mapa{height:540px}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+<div class="tit"><p class="kick" id="kick">ILSIS V2 · Bogotá · dato preliminar</p><div class="tit-f"><h1 id="titulo">Dónde ubicar un servicio, medido a pie por las calles</h1><button class="btn-q" id="abrir-intro" aria-haspopup="dialog">¿Qué es esto?</button><a class="btn-q" href="index.html">Cómo funciona</a><button class="btn-q" id="tema" aria-label="Cambiar a modo noche">☾ Noche</button></div></div>
+<div class="momento"><span class="mom-l">Momento de la atención</span><div class="seg" id="etapa" role="group" aria-label="Momento de la atención"></div></div>
+<div class="formula" id="formula" aria-label="Cómo se compone el puntaje"></div>
+<p class="etapa-d" id="etapa-d"></p>
+</header>
+<dialog class="intro" id="intro" aria-labelledby="intro-t">
+<p class="kick">ILSIS V2 · Índice de Localización de Servicios de Integración Social</p>
+<h2 id="intro-t" tabindex="-1" autofocus>¿Dónde conviene ubicar un servicio para la población víctima en Bogotá?</h2>
+<p>Esta herramienta califica cada uno de los <b>1.109 sectores catastrales</b> de Bogotá de 0 a 100 según qué tan favorable es para ubicar allí un servicio de atención a la población víctima del conflicto armado. <b>Más puntaje, mejor lugar.</b></p>
+<p>La calificación junta tres aspectos: que el lugar esté <b>bien conectado</b>, cerca de vías principales, zonas productivas y otros servicios (eficiencia); que tenga cerca los servicios clave o viva cerca la población que los necesita, según la etapa (equidad); y, en las dos primeras etapas, que sea un <b>entorno seguro</b> (seguridad). Cada etapa de la atención, inmediatez, emergencia e integración local, le da un peso distinto a cada aspecto.</p>
+<p>Las distancias se miden <b>caminando por las calles</b>, no en línea recta, porque eso es lo que de verdad recorre una persona para llegar.</p>
+<ol class="pasos">
+<li><span class="k">1</span><span><b>Busque o toque un sector en el mapa</b>Verá su puntaje y una frase que dice qué tan bueno es y qué le resta.</span></li>
+<li><span class="k">2</span><span><b>Abra «Cómo se arma el puntaje»</b>Muestra qué aporta cada aspecto y, al tocar un trayecto, la ruta a pie en el mapa.</span></li>
+<li><span class="k">3</span><span><b>Pruebe otro lugar o compare</b>Con «Probar otro lugar» toque cualquier punto del mapa y vea cómo cambiaría el puntaje; con «+ Agregar a Comparar» ponga hasta cuatro opciones lado a lado.</span></li>
+</ol>
+<details class="glosa"><summary>Qué significa cada término</summary><dl>
+<dt>Puntaje</dt><dd>De 0 a 100. Suma lo que aporta cada aspecto según su peso en la etapa.</dd>
+<dt>Puesto</dt><dd>Lugar del sector entre los 1.109 de Bogotá; el 1 es el mejor.</dd>
+<dt>Decil</dt><dd>Los sectores se reparten en 10 grupos del mismo tamaño; el decil 1 es el 10% con mejor puntaje y el 10, el 10% con menor puntaje. En el mapa, más oscuro es mejor.</dd>
+<dt>Momento de la atención</dt><dd>Inmediatez son los primeros días tras el desplazamiento o la declaración; emergencia, los meses siguientes, con el hogar ya inscrito como víctima; integración local, cuando el hogar decide quedarse en Bogotá. Cada momento necesita cosas distintas, por eso el puntaje cambia.</dd>
+<dt>Eficiencia</dt><dd>Qué tan bien conectado está el lugar: cercanía a pie a vías principales, zonas productivas y variedad de servicios.</dd>
+<dt>Equidad</dt><dd>En inmediatez y emergencia, qué tan cerca quedan a pie los servicios que la población víctima necesita; en integración local, cuánta población que necesita el servicio vive en el sector.</dd>
+<dt>Seguridad</dt><dd>Qué tan bajos son los delitos registrados en el sector frente al resto de la ciudad.</dd>
+<dt>Ayuda de arriendo A, B, C y D</dt><dd>Cuatro montos mensuales de ayuda para pagar arriendo, de $388.000 (A) a $941.000 (D). En inmediatez se muestra con cuáles alcanza el arriendo promedio del sector.</dd>
+<dt>PIMI</dt><dd>Zonas con intervención de mejoramiento integral de barrios del Distrito; se muestra en integración local.</dd>
+<dt>Distancia que ya no da puntos</dt><dd>Para cada servicio hay una distancia a partir de la cual el sector deja de ganar puntos por cercanía: la que solo superan los sectores más lejanos de la ciudad.</dd>
+<dt>Minutos a pie</dt><dd>Se calculan a 4,8 km por hora, unos 80 metros por minuto. Son una referencia, no una medición.</dd>
+</dl></details>
+<p class="nota">Fuente: libros ILSIS de la Consejería de Paz, Víctimas y Reconciliación; malla vial integral de Bogotá (2024); sectores catastrales (UAECD). Dato preliminar, 2026.</p>
+<div class="acc"><button class="btn prim" id="cerrar-intro">Entendido, empezar</button></div>
+</dialog>
+<div class="app">
+<div class="mapa" id="mapa">
+<svg id="svg" role="img" aria-label="Mapa de los sectores catastrales de Bogotá coloreados por decil, con la malla vial y las rutas a pie"><g id="g-sec"></g><g id="g-loc"></g></svg>
+<canvas id="calles" aria-hidden="true"></canvas>
+<svg id="arriba" aria-hidden="true"><g id="g-eti"></g><g id="g-sel"></g><g id="g-rut"></g><g id="g-pin"></g></svg>
+<div class="flota busca">
+<input id="buscar" type="search" role="combobox" aria-expanded="false" aria-controls="res" aria-autocomplete="list" placeholder="Buscar sector, localidad o código" autocomplete="off">
+<ul class="res" id="res" role="listbox" aria-label="Resultados"></ul>
+<div class="seg" id="modo" role="group" aria-label="Al tocar el mapa"><button data-v="sector" aria-pressed="true">Ver un sector</button><button data-v="punto" aria-pressed="false" disabled id="b-punto" title="Disponible cuando terminen de cargar las calles">Probar otro lugar</button></div>
+</div>
+<div class="zoom"><button id="zmas" aria-label="Acercar">+</button><button id="zmenos" aria-label="Alejar">−</button><button id="zsel" aria-label="Acercar a la selección">◎</button><button id="zcen" aria-label="Ver toda la ciudad">⌂</button><button id="zcapas" aria-label="Capas del mapa" aria-expanded="false" aria-controls="capas" title="Capas del mapa"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button></div>
+<div class="flota capas" id="capas" hidden role="group" aria-label="Capas del mapa">
+<p class="kick">Qué mostrar en el mapa</p>
+<label><input type="checkbox" data-capa="color"><span><b>Colores del puntaje</b>Qué tan favorable es cada sector</span></label>
+<label><input type="checkbox" data-capa="loc"><span><b>Localidades</b>Sus límites y nombres</span></label>
+<label><input type="checkbox" data-capa="nombres"><span><b>Nombres de avenidas</b>Aparecen al acercarse</span></label>
+<label><input type="checkbox" data-capa="calles"><span><b>Calles</b>Por donde se mide la distancia a pie</span></label>
+<label><input type="checkbox" data-capa="vias"><span><b>Vías principales</b>Las que cuenta el índice</span></label>
+<label><input type="checkbox" data-capa="servicios"><span><b>Puntos del servicio elegido</b>Dónde queda, al acercarse</span></label>
+</div>
+<div class="flota ley" id="ley"><div class="seg" id="color" role="group" aria-label="Colorear el mapa por"></div><div id="ley-esc"></div></div>
+<div class="flota aviso" id="aviso" role="status">Cargando las calles de Bogotá…</div>
+<div class="tip" id="tip"></div>
+<div class="flota vistamapa seg" id="vistamapa" role="group" aria-label="Ver como"><button data-v="mapa" aria-pressed="true">Mapa</button><button data-v="barras" aria-pressed="false">Top 20</button></div>
+<div class="flota mini" id="mini" aria-live="polite"></div>
+<section class="barras" id="barras" hidden aria-label="Los 20 sectores con mayor puntaje"></section>
+</div>
+<aside class="panel" id="panel">
+<div class="tabs" role="tablist" aria-label="Panel">
+<button role="tab" id="t-sector" aria-controls="v-sector" aria-selected="true" data-tab="sector">Sector</button>
+<button role="tab" id="t-ranking" aria-controls="v-ranking" aria-selected="false" data-tab="ranking">Mejores</button>
+<button role="tab" id="t-comparar" aria-controls="v-comparar" aria-selected="false" data-tab="comparar">Comparar<span class="cnt" id="cnt"></span></button>
+</div>
+<section class="vista" id="v-sector" role="tabpanel" aria-labelledby="t-sector" aria-live="polite"></section>
+<section class="vista" id="v-ranking" role="tabpanel" aria-labelledby="t-ranking" hidden></section>
+<section class="vista" id="v-comparar" role="tabpanel" aria-labelledby="t-comparar" hidden></section>
+</aside>
+</div>
+<script src="datos.js"></script>
+<script>
+{
+const D = window.ILSIS;
+const $ = id => document.getElementById(id);
+const N = D.sectores.length, [W, H] = D.caja, DEC = D.deciles, ESC = D.escala_m;
+const fmt = (x, d = 0) => Number(x).toLocaleString("es-CO", {minimumFractionDigits: d, maximumFractionDigits: d});
+const firmado = (x, d = 1) => (Math.abs(x) < .5 * 10 ** -d ? "±" : x > 0 ? "+" : "−") + fmt(Math.abs(x), d);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const km = m => m >= 1000 ? fmt(m / 1000, 1) + " km" : fmt(Math.round(m / 10) * 10) + " m";
+const minutos = m => m <= 0 ? 0 : Math.max(1, Math.round(m / 80));
+const sinTilde = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const COLC = ["var(--c1)", "var(--c2)", "var(--c3)"];
+const NOMBRE = {eficiencia: "Eficiencia", equidad: "Equidad", seguridad: "Seguridad", servicios: "Servicios"};
+const TECNICO = {eficiencia: "Qué tan bien conectado está el lugar", equidad: "Qué tan cerca quedan los servicios o la población que los necesita", seguridad: "Qué tan bajos son los delitos"};
+const MOMENTO = {
+  inmediatez: "Los primeros días: la persona acaba de llegar desplazada o de declarar, y necesita techo, comida y orientación. Aquí también cuenta si alcanza la ayuda de arriendo.",
+  emergencia: "Los meses siguientes: el hogar ya está inscrito como víctima y recibe ayuda para cubrir lo básico mientras se estabiliza.",
+  integracion: "Cuando el hogar decide quedarse en Bogotá y rehacer su vida aquí: conviene que el servicio quede donde vive la población que lo necesita."};
+const pesos = n => "$" + fmt(n);
+const LETRAS = "ABCD";
+const st = {etapa: "inmediatez", color: "ilsis", filtro: null, loc: "", sel: null, todos: false, modo: "sector", punto: null, ruta: null, tab: "sector", vista: "mapa", decs: [], capas: {color: true, loc: true, nombres: true, calles: true, vias: true, servicios: true}, desde: null, nRank: 25, cand: []};
+const porCod = new Map(D.sectores.map((s, i) => [s.c, i]));
+const LOCALIDADES = [...new Set(D.sectores.map(s => s.l))].sort((a, b) => a.localeCompare(b, "es"));
+try { const g = JSON.parse(localStorage.getItem("ilsis-v2-visor") || "{}"); if (D.etapas[g.etapa]) st.etapa = g.etapa; if (porCod.has(g.sel)) st.sel = porCod.get(g.sel); if (Array.isArray(g.cand)) st.cand = g.cand.filter(c => c && (c.t === "s" ? porCod.has(c.c) : isFinite(c.x))).slice(0, 4); } catch (e) {}
+try { Object.assign(st.capas, JSON.parse(localStorage.getItem("ilsis-v2-capas") || "{}")); } catch (e) {}
+function leerHash() {
+  const q = location.hash.slice(1).split("-");
+  if (!D.etapas[q[0]]) return false;
+  st.etapa = q[0];
+  if (porCod.has(+q[1])) st.sel = porCod.get(+q[1]);
+  st.punto = q[2] === "p" && isFinite(+q[3]) && isFinite(+q[4]) ? {x: +q[3], y: +q[4], i: porCod.has(+q[5]) ? porCod.get(+q[5]) : null} : null;
+  if (st.punto) st.modo = "punto";
+  return true;
+}
+leerHash();
+
+/* ---------- lógica del índice ---------- */
+const MOD = {};
+for (const [k, e] of Object.entries(D.etapas)) {
+  const M = e.modelo, P = Object.fromEntries(M.ponderacion.map(c => [c.nombre, c])), vars = Object.fromEntries(M.variables.map(v => [v.clave, v]));
+  const top = P.ilsis.terminos.map(([c, w]) => ({c, w: w / P.ilsis.divisor}));
+  const peso = {};
+  const bajar = (nombre, w, raiz) => { for (const [t, ww] of P[nombre].terminos) { const ef = w * ww / P[nombre].divisor; if (t.startsWith("n_")) { const c = t.slice(2); peso[c] = peso[c] || {w: 0, raiz}; peso[c].w += ef; } else bajar(t, ef, raiz); } };
+  for (const t of top) bajar(t.c, t.w, t.c);
+  MOD[k] = {M, P, vars, top, peso, deciles: {}};
+}
+function decilesDe(k, c) {
+  const X = MOD[k].deciles; if (X[c]) return X[c];
+  const v = MOD[k].M.componentes[c], idx = [...v.keys()].sort((a, b) => v[b] - v[a]), d = new Array(v.length);
+  idx.forEach((i, r) => d[i] = Math.floor(((r + 1) * 10 + v.length - 1) / v.length));
+  return X[c] = d;
+}
+function norma(x, n, e) {
+  let z;
+  if (n === "inv_max") z = (x - e.MAX) / (e.MIN - e.MAX);
+  else { const ref = e["P" + n.slice(-2)]; z = n.startsWith("inv_") ? (x - ref) / (e.MIN - ref) : (x - e.MIN) / (ref - e.MIN); }
+  return Math.min(1, Math.max(0, z));
+}
+const cero = (v, e) => v.norma === "inv_max" ? e.MAX : e["P" + v.norma.slice(-2)];
+function puntaje(k, dist, i) {
+  if (i === null) return null;
+  const {M} = MOD[k], val = {};
+  for (const v of M.variables) val["n_" + v.clave] = norma(v.distancia ? dist(v.clave) : M.insumos[v.clave][i], v.norma, M.est[v.clave]);
+  for (const c of M.ponderacion) val[c.nombre] = c.terminos.reduce((s, [t, w]) => s + val[t] * w, 0) / c.divisor;
+  const x = val.ilsis * 100, orden = 1 + M.ilsis.filter(s => s > x).length, n = M.ilsis.length;
+  return {...val, ilsis100: x, orden, decil: Math.floor((orden * 10 + n - 1) / n)};
+}
+const deSector = (k, i) => puntaje(k, c => D.caminando[c][i], i);
+
+/* ---------- mapa base ---------- */
+const svg = $("svg"), arriba = $("arriba"), gS = $("g-sec"), gL = $("g-loc");
+gS.innerHTML = D.sectores.map((s, i) => `<path class="sec" data-i="${i}" d="${s.d}"/>`).join("");
+gL.innerHTML = D.localidades.map(l => `<path class="loc" d="${l.d}"/>`).join("");
+const paths = [...gS.children];
+let vb = {x: 0, y: 0, w: W, h: H};
+const escala = () => { const r = svg.getBoundingClientRect(); return Math.max(vb.w / r.width, vb.h / r.height); };
+let cuadro = 0;
+function ponerVB() {
+  const v = `${vb.x} ${vb.y} ${vb.w} ${vb.h}`;
+  svg.setAttribute("viewBox", v); arriba.setAttribute("viewBox", v);
+  gS.style.opacity = R.ok ? Math.max(.45, 1 - .08 * (W / vb.w - 1)) : 1;
+  if (!cuadro) cuadro = requestAnimationFrame(() => { cuadro = 0; calles(); encima(); });
+}
+$("etapa").innerHTML = Object.entries(D.etapas).map(([k, e]) => `<button data-v="${k}" aria-pressed="false">${esc(e.nombre)}</button>`).join("");
+const E = () => D.etapas[st.etapa];
+const decDe = () => st.color === "ilsis" ? E().decil : decilesDe(st.etapa, st.color);
+const pasa = i => { const e = E(); if (st.loc && D.sectores[i].l !== st.loc) return false; if (st.decs.length && !st.decs.includes(decDe()[i])) return false; if (!st.filtro) return true; if (st.filtro === "pimi") return e.pimi[i] === 1; return e.arriendo[st.filtro][i] === 1; };
+function colorDe(i) {
+  if (!st.capas.color) return "transparent";
+  if (!pasa(i)) return "var(--wash)";
+  return DEC[(st.color === "ilsis" ? E().decil : decilesDe(st.etapa, st.color))[i] - 1];
+}
+function leyenda() {
+  const X = MOD[st.etapa];
+  const ops = [["ilsis", "Puntaje total"], ...X.top.map(t => [t.c, NOMBRE[t.c]]), ...(X.top.some(t => t.c === "seguridad") ? [] : [["seguridad", "Seguridad"]])];
+  if (!ops.some(o => o[0] === st.color)) st.color = "ilsis";
+  $("color").innerHTML = ops.map(([v, t]) => `<button data-v="${v}" aria-pressed="${st.color === v}">${t}</button>`).join("");
+  const calle = R.ok ? `<div class="ley-ruta" style="margin-top:8px;display:flex;align-items:center;gap:6px"><i style="display:inline-block;width:22px;height:4px;border-radius:2px;background:var(--ink)"></i>Ruta a pie elegida</div>` : "";
+  $("ley-esc").innerHTML = `<b>${st.color === "ilsis" ? "Qué tan favorable es cada sector" : NOMBRE[st.color] + " de cada sector"}</b><div>Más oscuro = mejor (por decil)</div><div class="esc" id="esc-f" role="group" aria-label="Filtrar por grupo">${DEC.map((c, j) => `<button data-dec="${j + 1}" aria-pressed="${st.decs.includes(j + 1)}" aria-label="Grupo ${j + 1}" title="Grupo ${j + 1}: ver solo estos sectores" style="background:${c}"></button>`).join("")}</div><div class="ext"><span>Mejor lugar</span><span>Menos favorable</span></div><div class="esc-h">${st.decs.length ? `Viendo ${st.decs.length === 1 ? "el grupo" : "los grupos"} ${st.decs.slice().sort((a, b) => a - b).join(", ")} · <button class="lnk" id="dec-todos">ver todos</button>` : "Toque un color para ver solo esos sectores"}</div>${st.filtro || st.loc || st.decs.length ? `<div style="margin-top:6px">En gris claro, fuera del filtro</div>` : ""}${calle}`;
+}
+
+/* ---------- red vial y rutas ---------- */
+const R = {ok: false, cache: new Map()};
+function b64(s, T) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); }
+function prepararRed() {
+  const G = window.ILSIS_RED; if (!G) return false;
+  const xy = b64(G.xy, Float32Array), u = b64(G.u, Int32Array), v = b64(G.v, Int32Array), w = b64(G.w, Float32Array);
+  const n = G.n_nodos, m = u.length, off = new Int32Array(n + 1);
+  for (let e = 0; e < m; e++) { off[u[e] + 1]++; off[v[e] + 1]++; }
+  for (let i = 0; i < n; i++) off[i + 1] += off[i];
+  const pos = off.slice(0, n), adj = new Int32Array(2 * m), wt = new Float32Array(2 * m);
+  for (let e = 0; e < m; e++) { adj[pos[u[e]]] = v[e]; wt[pos[u[e]]++] = w[e]; adj[pos[v[e]]] = u[e]; wt[pos[v[e]]++] = w[e]; }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < n; i++) { const a = xy[2 * i], b = xy[2 * i + 1]; if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b; }
+  const C = 100, gw = Math.floor((x1 - x0) / C) + 1, gh = Math.floor((y1 - y0) / C) + 1;
+  const celda = new Int32Array(n), cini = new Int32Array(gw * gh + 1);
+  for (let i = 0; i < n; i++) { celda[i] = Math.floor((xy[2 * i + 1] - y0) / C) * gw + Math.floor((xy[2 * i] - x0) / C); cini[celda[i] + 1]++; }
+  for (let c = 0; c < gw * gh; c++) cini[c + 1] += cini[c];
+  const cp = cini.slice(0, gw * gh), cnod = new Int32Array(n);
+  for (let i = 0; i < n; i++) cnod[cp[celda[i]]++] = i;
+  const destinos = {};
+  for (const [k, d] of Object.entries(G.destinos)) destinos[k] = {n: b64(d.n, Int32Array), d: b64(d.d, Float32Array)};
+  Object.assign(R, {ok: true, G, n, m, xy, u, v, off, adj, wt, x0, y0, gw, gh, C, cini, cnod, destinos,
+    dist: new Float64Array(n), prev: new Int32Array(n), hk: new Float64Array(2 * m + 64), hv: new Int32Array(2 * m + 64)});
+  return true;
+}
+function salidas(x, y) {
+  const {xy, x0, y0, gw, gh, C, cini, cnod, G} = R, k = Math.min(G.k_salidas, R.n);
+  const cx = Math.min(gw - 1, Math.max(0, Math.floor((x - x0) / C))), cy = Math.min(gh - 1, Math.max(0, Math.floor((y - y0) / C)));
+  let mejor = [];
+  for (let r = 0; r <= gw + gh; r++) {
+    for (let j = cy - r; j <= cy + r; j++) {
+      if (j < 0 || j >= gh) continue;
+      const borde = j === cy - r || j === cy + r;
+      for (let i = cx - r; i <= cx + r; i += borde ? 1 : 2 * r || 1) {
+        if (i < 0 || i >= gw) continue;
+        const c = j * gw + i;
+        for (let q = cini[c]; q < cini[c + 1]; q++) { const nd = cnod[q]; mejor.push([Math.hypot(xy[2 * nd] - x, xy[2 * nd + 1] - y), nd]); }
+      }
+    }
+    if (mejor.length >= k) { mejor.sort((a, b) => a[0] - b[0]); mejor.length = k; if (mejor[k - 1][0] <= r * C) break; }
+  }
+  mejor.sort((a, b) => a[0] - b[0]);
+  return mejor.slice(0, k).filter(s => s[0] <= mejor[0][0] + G.margen_salida_m);
+}
+function dijkstra(ex) {
+  const {dist, prev, off, adj, wt, hk, hv} = R; let hs = 0;
+  const push = (key, val) => { let i = hs++; while (i > 0) { const p = (i - 1) >> 1; if (hk[p] <= key) break; hk[i] = hk[p]; hv[i] = hv[p]; i = p; } hk[i] = key; hv[i] = val; };
+  const pop = () => { const key = hk[--hs], val = hv[hs]; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= hs) break; if (c + 1 < hs && hk[c + 1] < hk[c]) c++; if (hk[c] >= key) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; } hk[i] = key; hv[i] = val; };
+  dist.fill(Infinity); prev.fill(-1);
+  for (const [d, nd] of ex) if (d < dist[nd]) { dist[nd] = d; prev[nd] = -2; push(d, nd); }
+  while (hs) {
+    const d = hk[0], a = hv[0]; pop();
+    if (d > dist[a]) continue;
+    for (let j = off[a]; j < off[a + 1]; j++) { const b = adj[j], nd = d + wt[j]; if (nd < dist[b]) { dist[b] = nd; prev[b] = a; push(nd, b); } }
+  }
+}
+function segDist(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; let t = l ? ((px - ax) * dx + (py - ay) * dy) / l : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - ax - t * dx, py - ay - t * dy); }
+function recta(clave, x, y) {
+  const P = R.G.puntos[clave];
+  if (P) { let m = Infinity; for (let i = 0; i < P.length; i += 2) m = Math.min(m, Math.hypot(P[i] - x, P[i + 1] - y)); return m; }
+  if (clave === "vias") { let m = Infinity; for (const L of R.G.vias) for (let i = 2; i < L.length; i += 2) m = Math.min(m, segDist(x, y, L[i - 2], L[i - 1], L[i], L[i + 1])); return m; }
+  return null;
+}
+function medir(x, y) {
+  const llave = `${x.toFixed(2)},${y.toFixed(2)}`;
+  if (R.cache.has(llave)) return R.cache.get(llave);
+  dijkstra(salidas(x, y));
+  const {dist, prev, xy} = R, out = {};
+  for (const [clave, d] of Object.entries(R.destinos)) {
+    let best = Infinity, bn = -1;
+    for (let i = 0; i < d.n.length; i++) { const t = dist[d.n[i]] + d.d[i]; if (t < best) { best = t; bn = d.n[i]; } }
+    const r = recta(clave, x, y);
+    const m = r === 0 ? 0 : Math.max(best, r || 0);
+    const cam = []; for (let a = bn; a >= 0; a = prev[a]) cam.push(a);
+    cam.reverse();
+    let fin = [xy[2 * bn], xy[2 * bn + 1]];
+    const P = R.G.puntos[clave];
+    if (P) { let mm = Infinity, f = fin; for (let i = 0; i < P.length; i += 2) { const dd = Math.hypot(P[i] - f[0], P[i + 1] - f[1]); if (dd < mm) { mm = dd; fin = [P[i], P[i + 1]]; } } }
+    const pts = [[x, y], ...cam.map(a => [xy[2 * a], xy[2 * a + 1]]), fin];
+    out[clave] = {m, fin, d: "M" + pts.map(([a, b]) => `${(a / ESC).toFixed(1)} ${(b / ESC).toFixed(1)}`).join("L")};
+  }
+  if (R.cache.size > 60) R.cache.delete(R.cache.keys().next().value);
+  R.cache.set(llave, out);
+  return out;
+}
+window.ILSIS_validar = (cuantos = 40) => {
+  const pun = [], dis = [], peores = [], paso = Math.max(1, Math.floor(N / cuantos));
+  for (let i = 0; i < N; i += paso) {
+    const s = D.sectores[i], dm = medir(s.mx, s.my);
+    for (const k of Object.keys(D.etapas)) pun.push(Math.abs(puntaje(k, c => dm[c].m, i).ilsis100 - MOD[k].M.ilsis[i]));
+    for (const c of Object.keys(D.caminando)) { const g = Math.abs(dm[c].m - D.caminando[c][i]); dis.push(g); if (g > 5) peores.push({sector: s.c, capa: c, js: Math.round(dm[c].m), indice: D.caminando[c][i]}); }
+  }
+  const q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor(p * (a.length - 1))];
+  return {sectores: Math.ceil(N / paso), ilsis_max: Math.max(...pun), ilsis_p95: q(pun, .95), metros_mediana: q(dis, .5), metros_p95: q(dis, .95), metros_max: Math.max(...dis), peores};
+};
+
+/* ---------- capa de calles ---------- */
+function calles() {
+  const cv = $("calles"), r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  const ctx = cv.getContext("2d"); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!R.ok || !r.width) return;
+  const s = Math.min(r.width / vb.w, r.height / vb.h), tx = (r.width - vb.w * s) / 2 - vb.x * s, ty = (r.height - vb.h * s) / 2 - vb.y * s;
+  const f = s / ESC;
+  ctx.setTransform(dpr * f, 0, 0, dpr * f, dpr * tx, dpr * ty);
+  const ax = -tx / f, bx = (r.width - tx) / f, ay = -ty / f, by = (r.height - ty) / f;
+  const z = W / vb.w, tinta = getComputedStyle(document.body).color;
+  ctx.strokeStyle = tinta; ctx.lineCap = "round";
+  ctx.globalAlpha = Math.min(.5, .08 + .06 * z); ctx.lineWidth = Math.min(1.2, .35 + .1 * z) / f;
+  const {xy, u, v, m} = R;
+  if (st.capas.calles) {
+  ctx.beginPath();
+  for (let e = 0; e < m; e++) {
+    const a = 2 * u[e], b = 2 * v[e], x1 = xy[a], y1 = xy[a + 1], x2 = xy[b], y2 = xy[b + 1];
+    if ((x1 < ax && x2 < ax) || (x1 > bx && x2 > bx) || (y1 < ay && y2 < ay) || (y1 > by && y2 > by)) continue;
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+  }
+  ctx.stroke();
+  }
+  if (st.capas.vias) {
+  ctx.globalAlpha = Math.min(.6, .2 + .06 * z); ctx.lineWidth = Math.min(3, 1 + .25 * z) / f;
+  ctx.beginPath();
+  for (const L of R.G.vias) { ctx.moveTo(L[0], L[1]); for (let i = 2; i < L.length; i += 2) ctx.lineTo(L[i], L[i + 1]); }
+  ctx.stroke();
+  }
+  const P = st.ruta && R.G.puntos[st.ruta];
+  if (P && z > 1.5 && st.capas.servicios) {
+    ctx.globalAlpha = .9; ctx.fillStyle = getComputedStyle(document.body).backgroundColor; ctx.lineWidth = 1.5 / f;
+    const rr = 3.5 / f;
+    for (let i = 0; i < P.length; i += 2) { if (P[i] < ax || P[i] > bx || P[i + 1] < ay || P[i + 1] > by) continue; ctx.beginPath(); ctx.arc(P[i], P[i + 1], rr, 0, 7); ctx.fill(); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- capa superior ---------- */
+const origen = () => st.punto ? {x: st.punto.x, y: st.punto.y} : {x: D.sectores[st.sel].mx, y: D.sectores[st.sel].my};
+const posCand = c => c.t === "s" ? {x: D.sectores[porCod.get(c.c)].x, y: D.sectores[porCod.get(c.c)].y} : {x: c.x / ESC, y: c.y / ESC};
+let ultAlts = [];
+function pin(x, y, t, osc, k) {
+  const r = 9 * k;
+  return `<g transform="translate(${x} ${y})"><path d="M0 0C${-r * .9} ${-r * 1.3} ${-r} ${-r * 1.6} ${-r} ${-r * 2}A${r} ${r} 0 1 1 ${r} ${-r * 2}C${r} ${-r * 1.6} ${r * .9} ${-r * 1.3} 0 0Z" fill="${osc ? "var(--ink)" : "var(--bg)"}" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><text x="0" y="${-r * 1.72}" text-anchor="middle" font-size="${r * 1.05}" font-family="Montserrat" font-weight="600" fill="${osc ? "var(--bg)" : "var(--ink)"}">${t}</text></g>`;
+}
+const etiqueta = c => (MOD[st.etapa].vars[c] || {etiqueta: c}).etiqueta;
+function rotulos() {
+  const g = $("g-eti"), T = D.etiquetas;
+  if (!T) { g.innerHTML = ""; return; }
+  const k = escala(), z = W / vb.w, r = svg.getBoundingClientRect(), libre = innerWidth > 1060 ? r.width - 470 : r.width;
+  const a0 = pt({clientX: r.left, clientY: r.top}), a1 = pt({clientX: r.left + libre, clientY: r.bottom});
+  const dentro = (x, y, m) => x > a0.x + m && x < a1.x - m && y > a0.y + m && y < a1.y - m;
+  const cajas = [], choca = c => cajas.some(o => c[0] < o[2] && c[2] > o[0] && c[1] < o[3] && c[3] > o[1]);
+  const s0 = D.sectores[st.sel]; cajas.push([s0.x / k - 20, s0.y / k - 40, s0.x / k + 20, s0.y / k + 4]);
+  let out = "";
+  if (st.capas.loc && z < 5) {
+    for (const l of T.localidades) {
+      if (!dentro(l.x, l.y, 0)) continue;
+      const w = l.n.length * 7 + 10, c = [l.x / k - w / 2, l.y / k - 9, l.x / k + w / 2, l.y / k + 9];
+      if (choca(c)) continue; cajas.push(c);
+      out += `<text class="eti-l" x="${l.x}" y="${l.y}" font-size="${10.5 * k}" stroke-width="${3 * k}" dy=".35em">${esc(l.n)}</text>`;
+    }
+  }
+  if (st.capas.nombres && z >= 1.7) {
+    const max = Math.min(28, Math.round(4 + 3 * z)), vistos = {}; let n = 0;
+    for (const v of T.vias.slice().sort((a, b) => b.p - a.p)) {
+      if (n >= max) break;
+      if (!dentro(v.x, v.y, 40 * k)) continue;
+      const sx = v.x / k, sy = v.y / k;
+      if ((vistos[v.n] || []).some(([a, b]) => Math.hypot(a - sx, b - sy) < 320)) continue;
+      const w = v.n.length * 6.3 + 10, h = 14, t = v.a * Math.PI / 180, ww = Math.abs(w * Math.cos(t)) + Math.abs(h * Math.sin(t)), hh = Math.abs(w * Math.sin(t)) + Math.abs(h * Math.cos(t));
+      const c = [sx - ww / 2, sy - hh / 2, sx + ww / 2, sy + hh / 2];
+      if (choca(c)) continue; cajas.push(c); (vistos[v.n] = vistos[v.n] || []).push([sx, sy]); n++;
+      out += `<text class="eti-v" transform="translate(${v.x} ${v.y}) rotate(${v.a})" font-size="${10 * k}" stroke-width="${3 * k}" dy=".35em">${esc(v.n)}</text>`;
+    }
+  }
+  g.innerHTML = out;
+}
+function encima() {
+  rotulos();
+  const k = escala(), s = D.sectores[st.sel];
+  let sel = `<path class="sel" d="${s.d}"/>`;
+  if (!st.punto) sel = ultAlts.map(a => `<line class="lin" x1="${s.x}" y1="${s.y}" x2="${D.sectores[a.j].x}" y2="${D.sectores[a.j].y}"/><path class="alt" d="${D.sectores[a.j].d}"/>`).join("") + sel;
+  else if (st.punto.i !== null && st.punto.i !== st.sel) sel += `<path class="alt" d="${D.sectores[st.punto.i].d}"/>`;
+  $("g-sel").innerHTML = sel;
+  let rut = "";
+  if (R.ok) {
+    const o = origen(), dm = medir(o.x, o.y);
+    for (const t of E().trayectos) if (t.clave !== st.ruta) rut += `<path class="rt" d="${dm[t.clave].d}"/>`;
+    const h = dm[st.ruta];
+    if (h) {
+      const [fx, fy] = h.fin.map(c => c / ESC), fs = 13 * k;
+      rut += `<path class="rtc" d="${h.d}"/><path class="rth" d="${h.d}"/><circle cx="${fx}" cy="${fy}" r="${6 * k}" fill="var(--ink)" stroke="var(--bg)" stroke-width="2" vector-effect="non-scaling-stroke"/>`
+        + (W / vb.w < 1.6 ? "" : `<text class="eti" x="${fx + 9 * k}" y="${fy - 8 * k}" font-size="${fs}" stroke-width="${4 * k}">${minutos(h.m)} min · ${esc(etiqueta(st.ruta))}</text>`);
+    }
+  }
+  $("g-rut").innerHTML = rut;
+  let pins = st.cand.map((c, j) => { const p = posCand(c); return pin(p.x, p.y, LETRAS[j], false, k * .85); }).join("");
+  if (!st.punto) pins += ultAlts.map((a, i) => pin(D.sectores[a.j].x, D.sectores[a.j].y, i + 1, false, k)).join("");
+  pins += pin(s.x, s.y, st.punto ? "S" : "●", !st.punto, k);
+  if (st.punto) pins += pin(st.punto.x / ESC, st.punto.y / ESC, "?", true, k);
+  $("g-pin").innerHTML = pins;
+}
+
+/* ---------- encabezado y pestañas ---------- */
+function explica(c) {
+  if (c === "eficiencia") return "Qué tan bien conectado está el lugar: cercanía a pie a vías principales, zonas productivas y servicios.";
+  if (c === "seguridad") return "Qué tan bajos son los delitos registrados en el sector frente al resto de la ciudad.";
+  if (c === "equidad") return MOD[st.etapa].P.equidad.terminos.some(([t]) => t === "servicios") ? "Qué tan cerca quedan, a pie, los servicios que la población víctima necesita en esta etapa." : "Cuánta población que necesita el servicio vive en el sector.";
+  return "";
+}
+function tarjeta(val, dist, x, orden, decil) {
+  const X = MOD[st.etapa], sup = Math.min(99, Math.floor(100 * (N - orden) / N)), et = E().nombre.toLowerCase();
+  const top = Object.entries(X.peso).map(([c, p]) => ({c, l: 100 * p.w * (1 - val["n_" + c])})).sort((a, b) => b.l - a.l)[0];
+  const [nivel, lvl] = orden <= N * .1 ? ["Uno de los mejores lugares", 1] : orden <= N * .3 ? ["Buen lugar", 2] : orden <= N * .7 ? ["Lugar intermedio", 3] : ["Lugar poco favorable", 4];
+  let resta = `<div class="tile"><span>Lo que más le resta</span><b>—</b><em>casi no pierde puntos</em></div>`, frase = "Casi no pierde puntos en ninguna variable.";
+  if (top && top.l >= .5) {
+    const v = X.vars[top.c], d = v.distancia ? dist(top.c) : null, nom = d !== null ? v.etiqueta.replace(/^Cercanía a /i, "") : v.etiqueta;
+    resta = `<div class="tile"><span>Lo que más le resta</span><b class="r">−${fmt(top.l, 1)}</b><em>${esc(nom)}${d !== null ? ` · ${minutos(d)} min a pie` : ""}</em></div>`;
+    frase = d !== null ? `Lo que más le resta es la distancia a ${esc(nom.toLowerCase())}: queda a ${minutos(d)} minutos a pie.` : `Lo que más le resta es su resultado en «${esc(nom)}».`;
+  }
+  return `<div class="score-card"><p class="veredicto"><i class="nv nv${lvl}" aria-hidden="true"></i>${nivel} <span>para ${esc(et)}</span></p>
+<div class="score"><div class="num">${fmt(x, 1)}</div><div class="de">puntos<br>de 100</div></div>
+<p class="lectura">Supera a <b>${sup} de cada 100</b> sectores de Bogotá. ${frase}</p>
+<div class="tiles">
+<div class="tile"><span>Puesto en Bogotá</span><b>${fmt(orden)}</b><em>de ${fmt(N)} sectores</em></div>
+<div class="tile"><span>Grupo</span><b><i style="background:${DEC[decil - 1]}"></i>${decil}</b><em>de 10 grupos; en el 1 están los mejores</em></div>
+${resta}</div></div>`;
+}
+const pct = w => fmt(100 * w, (100 * w) % 1 ? 1 : 0) + "%";
+function pintar() {
+  const k = st.etapa, e = E(), X = MOD[k];
+  leyenda();
+  paths.forEach((p, i) => p.setAttribute("fill", colorDe(i)));
+  $("kick").textContent = `ILSIS V2 · ${fmt(N)} sectores de Bogotá · dato preliminar`;
+  $("etapa-d").innerHTML = `<b>${esc(e.nombre)}.</b> ${MOMENTO[k] || ""}`;
+  $("titulo").textContent = "¿Dónde conviene ubicar un servicio para víctimas?";
+  $("formula").innerHTML = X.top.map((t, j) => `${j ? '<span class="mas" aria-hidden="true">+</span>' : ""}<span class="f" style="--cc:${COLC[j]}" title="${TECNICO[t.c] || ""}"><b>${pct(t.w)}</b>${NOMBRE[t.c]}</span>`).join("");
+  $("formula").insertAdjacentHTML("afterbegin", '<span class="f-l">El puntaje junta</span>');
+  document.querySelectorAll("#etapa button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === k));
+  document.querySelectorAll("#modo button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.modo));
+  svg.classList.toggle("punto", st.modo === "punto");
+  if (!e.trayectos.some(t => t.clave === st.ruta)) st.ruta = null;
+  $("cnt").textContent = st.cand.length || "";
+  vistaSector(); mini(); vistaRanking(); vistaComparar(); barras(); guardar(); encima(); calles();
+  document.documentElement.style.setProperty("--alto-top", $("top").offsetHeight + "px");
+}
+function barras() {
+  const el = $("barras"), on = st.vista === "barras";
+  $("mapa").classList.toggle("en-barras", on); el.hidden = !on;
+  document.querySelectorAll("#vistamapa button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === st.vista));
+  if (!on) return;
+  const e = E(), X = MOD[st.etapa], por = st.color, comp = por === "ilsis" ? null : X.M.componentes[por];
+  const val = i => comp ? comp[i] : e.ilsis[i];
+  const todos = [...Array(N).keys()].sort((a, b) => val(b) - val(a) || e.orden[a] - e.orden[b]), pos = new Int32Array(N); todos.forEach((i, k) => pos[i] = k + 1);
+  const idx = filtrados().sort((a, b) => pos[a] - pos[b]).slice(0, 20);
+  const opc = [["ilsis", "Puntaje total"], ...X.top.map(t => [t.c, NOMBRE[t.c]]), ...(X.top.some(t => t.c === "seguridad") ? [] : [["seguridad", "Seguridad"]])];
+  const selector = `<div class="seg b-por" id="b-por" role="group" aria-label="Ordenar el Top 20 por">${opc.map(([v, t]) => `<button data-v="${v}" aria-pressed="${por === v}">${t}</button>`).join("")}</div>`;
+  const ley = comp ? `<span><i style="background:var(--ink)"></i>${NOMBRE[por]}: ${esc(TECNICO[por] || "").toLowerCase()}, de 0 a 100</span>` : X.top.map((t, j) => `<span><i style="background:${COLC[j]}"></i>${NOMBRE[t.c]} (hasta ${fmt(100 * t.w)} puntos)</span>`).join("") + `<span><i style="background:var(--wash);box-shadow:inset 0 0 0 1px var(--rule)"></i>Lo que le falta para 100</span>`;
+  const filtro = st.loc || st.filtro ? `Dentro del filtro elegido${st.loc ? " (" + esc(st.loc) + ")" : ""}. ` : "";
+  el.innerHTML = `<div class="b-cab">${selector}<h2>Los ${idx.length} sectores con mayor ${comp ? esc(NOMBRE[por].toLowerCase()) : "puntaje"} en ${esc(e.nombre.toLowerCase())}</h2><p>${filtro}${comp ? `Cada barra es la nota del sector en ${esc(NOMBRE[por].toLowerCase())}, de 0 a 100. El número de la izquierda es su puesto en Bogotá en ${esc(NOMBRE[por].toLowerCase())}.` : "Cada barra es el puntaje del sector, de 0 a 100, partido en lo que aporta cada componente. El número de la izquierda es el puesto en Bogotá."} Toque una barra para ver el sector.</p><div class="b-ley">${ley}</div></div>
+${idx.length ? `<ol class="b-lista">${idx.map(i => { const s = D.sectores[i], seg = comp ? `<i style="width:${comp[i]}%;background:var(--ink)"></i>` : X.top.map((t, j) => `<i style="width:${t.w * X.M.componentes[t.c][i]}%;background:${COLC[j]}"></i>`).join(""); return `<li><button data-i="${i}" data-quedar="1" aria-current="${i === st.sel}"><span class="b-n">${fmt(pos[i])}</span><span class="b-t">${esc(s.n)}<em>${esc(s.l)}</em></span><span class="b-bar" role="img" aria-label="${comp ? NOMBRE[por] : "Puntaje"} ${fmt(val(i), 1)} de 100">${seg}</span><span class="b-v">${fmt(val(i), 1)}</span></button></li>`; }).join("")}</ol>
+<div class="b-eje" aria-hidden="true"><span></span><span></span><span><span>0</span><span>50</span><span>100</span></span><span></span></div>` : `<p class="vacio">Ningún sector cumple el filtro.</p>`}
+<p class="nota">Fuente: elaboración propia con los libros ILSIS de la Consejería de Paz, Víctimas y Reconciliación y la malla vial integral de Bogotá (2024). ILSIS V2, dato preliminar, 2026.</p>`;
+}
+function abrir(tab) {
+  st.tab = tab;
+  for (const t of ["sector", "ranking", "comparar"]) { $("t-" + t).setAttribute("aria-selected", t === tab); $("v-" + t).hidden = t !== tab; }
+  $("v-" + tab).scrollTop = 0;
+}
+
+/* ---------- vista Sector ---------- */
+function alternativas(i) {
+  const e = E(), s = D.sectores[i];
+  return D.vecinos[i].filter(j => e.ilsis[j] > e.ilsis[i] && pasa(j))
+    .map(j => ({j, g: e.ilsis[j] - e.ilsis[i], d: Math.hypot(D.sectores[j].mx - s.mx, D.sectores[j].my - s.my)}))
+    .sort((a, b) => b.g - a.g).slice(0, 3);
+}
+function desglose(val, ref, dist) {
+  const X = MOD[st.etapa];
+  const pila = X.top.map((t, j) => `<i style="width:${100 * t.w * val[t.c]}%;background:${COLC[j]}" title="${NOMBRE[t.c]}"></i>`).join("");
+  const comps = X.top.map((t, j) => {
+    const vs = Object.entries(X.peso).filter(([, p]) => p.raiz === t.c).sort((a, b) => b[1].w - a[1].w);
+    const filas = vs.map(([c, p]) => {
+      const v = X.vars[c], n = val["n_" + c], d = v.distancia ? dist(c) : null;
+      return `<div class="var"><span>${esc(v.etiqueta)}${d !== null ? ` · <b>${minutos(d)} min</b>` : ""}<br><small>vale hasta ${fmt(100 * p.w, 1)} puntos</small></span><span class="bar" role="img" aria-label="${fmt(100 * n)} de 100"><i style="width:${100 * n}%"></i></span><span class="v">${fmt(100 * n)}</span></div>`;
+    }).join("");
+    const dif = ref ? `<em>${firmado(100 * t.w * (val[t.c] - ref[t.c]))} frente al sector</em>` : `<em>de ${fmt(100 * t.w)} posibles</em>`;
+    return `<details class="comp"${j ? "" : " open"}><summary><span class="sw" style="background:${COLC[j]}"></span><span class="t">${NOMBRE[t.c]}<em>Aquí saca ${fmt(100 * val[t.c], 0)} de 100 en este aspecto</em></span><span class="p">${fmt(100 * t.w * val[t.c], 1)} pts${dif}</span></summary><p class="que">${explica(t.c)} Cada variable va de 0 a 100: 100 es lo mejor de la ciudad.</p>${filas}</details>`;
+  }).join("");
+  const pierde = Object.entries(X.peso).map(([c, p]) => ({c, l: 100 * p.w * (1 - val["n_" + c])})).sort((a, b) => b.l - a.l).slice(0, 3)
+    .map(({c, l}) => { const v = X.vars[c], d = v.distancia ? dist(c) : null; return `<li>${esc(v.etiqueta)}${d !== null ? ` (a ${minutos(d)} min a pie; a más de ${km(cero(v, X.M.est[c]))} ya no da puntos)` : ""}: <span class="r">−${fmt(l, 1)}</span></li>`; }).join("");
+  return `<div class="pila" role="img" aria-label="Puntos por componente sobre 100">${pila}</div>
+<p class="nota" style="margin-top:0">La barra son los 100 puntos posibles: cada color es lo que aporta un aspecto y el gris claro, lo que le falta.</p>
+${comps}<div class="pierde"><b>Dónde pierde más puntos</b><ol>${pierde}</ol></div>`;
+}
+function filas(tr, nota) {
+  if (!st.ruta && tr.length) st.ruta = tr[0].clave;
+  const vis = st.todos ? tr : tr.slice(0, 6);
+  return vis.map(t => `<button class="tr" data-r="${t.clave}" aria-pressed="${t.clave === st.ruta}"><span class="nom">${esc(t.etiqueta)}</span><span class="min">${minutos(t.a)} min</span><span class="m">${t.linea}</span><span class="pt">${fmt(100 * t.n)} / 100</span><span class="barra" aria-hidden="true"><i style="width:${100 * t.n}%"></i></span></button>`).join("")
+    + (tr.length > 6 ? `<button class="btn chico" id="mas" style="margin-top:10px">${st.todos ? "Ver solo los 6 más cercanos" : "Ver los " + tr.length + " trayectos"}</button>` : "")
+    + `<p class="nota">${nota}</p>`;
+}
+const trayectos = (dist, extra) => { const X = MOD[st.etapa]; return E().trayectos.map(t => { const a = dist(t.clave), v = X.vars[t.clave], e = X.M.est[t.clave]; return {...t, a, n: norma(a, v.norma, e), linea: `${km(a)} a pie · a más de ${km(cero(v, e))} ya no da puntos${extra ? extra(t) : ""}`}; }).sort((x, y) => x.a - y.a); };
+const enComparar = c => st.cand.some(x => x.t === "s" ? x.c === c : false);
+const atras = () => st.desde ? `<button class="atras" data-tab="${st.desde}">← Volver a ${st.desde === "ranking" ? "el ranking" : "la comparación"}</button>` : "";
+function mini() {
+  const e = E(); let nom, x, orden;
+  if (st.punto) { if (!R.ok) return; const dm = medir(st.punto.x, st.punto.y), p = puntaje(st.etapa, c => dm[c].m, st.punto.i); nom = "Punto de prueba"; x = p ? p.ilsis100 : null; orden = p ? p.orden : null; }
+  else { nom = D.sectores[st.sel].n; x = e.ilsis[st.sel]; orden = e.orden[st.sel]; }
+  const nivel = orden === null ? "fuera del índice" : orden <= N * .1 ? "uno de los mejores lugares" : orden <= N * .3 ? "buen lugar" : orden <= N * .7 ? "lugar intermedio" : "lugar poco favorable";
+  $("mini").innerHTML = `<div class="m-t"><b>${esc(nom)}</b>${x === null ? "Sin puntaje" : `${fmt(x, 1)} de 100 · ${nivel}`}</div><button class="btn" id="ver-ley" aria-expanded="${$("mapa").classList.contains("ley-abierta")}">Colores</button><button class="btn prim" id="ver-detalle">Ver detalle</button>`;
+}
+function bloqueArriendo(i) {
+  const e = E(), v = e.arriendo_2026 && e.arriendo_2026[i], T = e.tipologias;
+  if (!T || v == null) return "";
+  const ok = Object.keys(T).filter(t => e.arriendo[t][i]), letras = ok.map(t => t.toUpperCase());
+  const frase = !ok.length ? "<b>No alcanza con ninguna</b> de las cuatro ayudas: el arriendo aquí supera incluso la más alta."
+    : ok.length === 4 ? "<b>Alcanza con cualquiera</b> de las cuatro ayudas."
+    : `<b>Alcanza solo con ${ok.length === 1 ? "la ayuda " + letras[0] : "las ayudas " + letras.slice(0, -1).join(", ") + " y " + letras.at(-1)}</b>; con las demás no alcanza.`;
+  return `<div class="arr"><h4>¿Alcanza la ayuda de arriendo?</h4>
+<p>Un arriendo promedio aquí costaría unos <b>${pesos(v)} al mes</b> en 2026. ${frase}</p>
+<ul class="arr-t">${Object.entries(T).map(([t, m]) => `<li class="${e.arriendo[t][i] ? "si" : "no"}"><span>Ayuda ${t.toUpperCase()}</span><b>${pesos(m)}</b><em>${e.arriendo[t][i] ? "✓ alcanza" : "✕ no alcanza"}</em></li>`).join("")}</ul>
+<p class="nota">El arriendo es el promedio del sector en 2021 actualizado con la inflación hasta 2026; es una estimación. A, B, C y D son los cuatro montos mensuales de ayuda de arriendo que usa el índice, de menor a mayor. Fuente: libro ILSIS de inmediatez, Consejería de Paz, Víctimas y Reconciliación.</p></div>`;
+}
+function vistaSector() {
+  if (st.punto) return vistaPunto();
+  const i = st.sel, e = E(), s = D.sectores[i], dist = c => D.caminando[c][i], val = deSector(st.etapa, i);
+  let extra = "";
+  if (st.etapa === "inmediatez") extra = bloqueArriendo(i);
+  if (st.etapa === "integracion") extra = `<div class="arr"><h4>Mejoramiento de barrios</h4><p>${e.pimi[i] ? "Este sector <b>sí está</b>" : "Este sector <b>no está</b>"} en una zona con intervención de mejoramiento integral de barrios (PIMI) del Distrito.</p></div>`;
+  ultAlts = alternativas(i);
+  const ya = enComparar(s.c);
+  $("v-sector").innerHTML = `${atras()}<h2>${esc(s.n)}</h2><p class="meta">${esc(s.l)} · código ${String(s.c).padStart(6, "0")}</p>
+${tarjeta(val, dist, e.ilsis[i], e.orden[i], e.decil[i])}
+${extra}
+<div class="acc"><button class="btn ${ya ? "" : "prim"}" id="comparar" ${ya || st.cand.length >= 4 ? "disabled" : ""}>${ya ? "Ya está en Comparar" : st.cand.length >= 4 ? "Comparar está lleno (4)" : "+ Agregar a Comparar"}</button>${R.ok ? `<button class="btn" id="probar">Probar otro lugar</button>` : ""}</div>
+<h3>Cómo se arma el puntaje</h3>${desglose(val, null, dist)}
+<h3>Trayectos a pie desde el sector</h3>
+${filas(trayectos(dist), "Cada barra es el puntaje de 0 a 100 que ese recorrido le da al sector. Toque un trayecto para ver su ruta por las calles.")}
+<h3>Sectores cercanos con mejor puntaje</h3>
+<div class="alts">${ultAlts.length ? ultAlts.map((a, k) => `<button data-i="${a.j}"><span class="n">${k + 1}</span><span class="t">${esc(D.sectores[a.j].n)}<em>${esc(D.sectores[a.j].l)} · a ${km(a.d)} en línea recta</em></span><span class="g">+${fmt(a.g, 1)}</span></button>`).join("") : `<p class="nota">Ningún sector a menos de 2 km tiene mayor puntaje${st.filtro || st.loc ? " dentro del filtro" : ""}.</p>`}</div>`;
+}
+function vistaPunto() {
+  const e = E(), M = MOD[st.etapa].M, i0 = st.sel, s0 = D.sectores[i0], ip = st.punto.i, sp = ip === null ? null : D.sectores[ip];
+  if (!R.ok) { $("v-sector").innerHTML = `<h2>Punto de prueba</h2><p class="sub">Cargando las calles para calcular las rutas…</p>`; return; }
+  const dm = medir(st.punto.x, st.punto.y), dist = c => dm[c].m, p = puntaje(st.etapa, dist, ip), ref = deSector(st.etapa, i0);
+  const lugar = sp ? `Dentro de ${esc(sp.n)} · ${esc(sp.l)}` : "Fuera de los 1.109 sectores del índice";
+  let cuerpo;
+  if (p) {
+    const dif = p.ilsis100 - M.ilsis[i0];
+    cuerpo = `${tarjeta(p, dist, p.ilsis100, p.orden, p.decil)}
+<p class="sub">Frente a <b>${esc(s0.n)}</b> (${fmt(M.ilsis[i0], 1)}, puesto ${fmt(e.orden[i0])}): <b>${dif > .05 ? "▲ " : dif < -.05 ? "▼ " : "= "}${firmado(dif)} puntos</b>.</p>`;
+  } else cuerpo = `<p class="sub">El punto cae fuera de los sectores que mide el índice: no hay seguridad ni las demás variables del sector para estimar un puntaje. Los trayectos a pie sí se calculan.</p>`;
+  const antes = t => ` · desde ${esc(s0.n)}: ${minutos(D.caminando[t.clave][i0])} min`;
+  $("v-sector").innerHTML = `<p class="kick">Punto de prueba · toque otro lugar del mapa para moverlo</p><h2>¿Y si fuera aquí?</h2><p class="meta">${lugar}</p>${cuerpo}
+<div class="acc">${p ? `<button class="btn prim" id="comparar-punto" ${st.cand.length >= 4 ? "disabled" : ""}>${st.cand.length >= 4 ? "Comparar está lleno (4)" : "+ Agregar a Comparar"}</button>` : ""}<button class="btn" id="volver">Volver a ${esc(s0.n)}</button></div>
+${p ? `<h3>Cómo se arma el puntaje aquí</h3>${desglose(p, ref, dist)}${ip !== i0 ? `<p class="nota">La seguridad y las demás variables que no son distancias se toman de ${esc(sp.n)}, el sector donde cae el punto; las distancias se miden desde el punto.</p>` : ""}` : ""}
+<h3>Trayectos a pie desde el punto</h3>
+${filas(trayectos(dist, antes), "Cada barra es el puntaje de 0 a 100 que ese recorrido daría desde el punto.")}`;
+}
+
+/* ---------- vista Ranking ---------- */
+function filtrados() { const e = E(); return [...Array(N).keys()].filter(pasa).sort((a, b) => e.orden[a] - e.orden[b]); }
+function vistaRanking() {
+  const e = E(), X = MOD[st.etapa], idx = filtrados(), k = st.etapa;
+  const T = e.tipologias || {}, op = k === "inmediatez" ? Object.entries(T).map(([t, m]) => [t, `${t.toUpperCase()} · ${pesos(m)}`]) : k === "integracion" ? [["pimi", "Solo barrios en mejoramiento (PIMI)"]] : [];
+  const lista = idx.slice(0, st.nRank).map(i => { const s = D.sectores[i]; return `<button class="fila" data-i="${i}" data-desde="ranking" aria-current="${i === st.sel}"><span class="n">${fmt(e.orden[i])}</span><span class="t">${esc(s.n)}<em>${esc(s.l)}</em></span><span class="g">${fmt(e.ilsis[i], 1)}</span><span class="bar" aria-hidden="true"><i style="width:${e.ilsis[i]}%"></i></span></button>`; }).join("");
+  $("v-ranking").innerHTML = `<div class="filtros">
+<div><label for="f-loc">Localidad</label><select id="f-loc"><option value="">Todas las localidades</option>${LOCALIDADES.map(l => `<option ${l === st.loc ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
+${op.length ? `<div><span>${k === "inmediatez" ? "Solo donde alcanza la ayuda de arriendo" : "Mejoramiento de barrios"}</span><div class="seg" id="filtro">${op.map(([v, t]) => `<button data-v="${v}" aria-pressed="${st.filtro === v}">${t}</button>`).join("")}</div></div>` : ""}
+</div>
+<p class="sub" style="margin:0 0 8px"><b>${fmt(idx.length)}</b> ${idx.length === 1 ? "sector cumple" : "sectores cumplen"} los filtros${st.loc || st.filtro || st.decs.length ? "" : " (todos)"}, ordenados de mayor a menor puntaje en ${esc(e.nombre.toLowerCase())}. El número de la izquierda es el puesto en Bogotá.</p>
+${lista || `<p class="vacio">Ningún sector cumple estos filtros.</p>`}
+<div class="acc">${idx.length > st.nRank ? `<button class="btn chico" id="mas-rank">Ver ${fmt(Math.min(25, idx.length - st.nRank))} más</button>` : ""}${idx.length ? `<button class="btn chico" id="csv-rank">Descargar ranking (CSV)</button>` : ""}${st.loc || st.filtro || st.decs.length ? `<button class="btn chico" id="limpiar">Quitar filtros</button>` : ""}</div>`;
+}
+
+/* ---------- vista Comparar ---------- */
+function evaluar(c) {
+  const e = E(), M = MOD[st.etapa].M;
+  if (c.t === "s") { const i = porCod.get(c.c), s = D.sectores[i]; return {nombre: s.n, lugar: s.l, tipo: "Sector", ilsis: e.ilsis[i], orden: e.orden[i], decil: e.decil[i], comp: Object.fromEntries(MOD[st.etapa].top.map(t => [t.c, M.componentes[t.c][i]])), dist: k => D.caminando[k][i]}; }
+  if (!R.ok) return null;
+  const dm = medir(c.x, c.y), i = c.i === null ? null : porCod.get(c.i), p = puntaje(st.etapa, k => dm[k].m, i);
+  const s = i === null ? null : D.sectores[i];
+  return {nombre: "Punto de prueba", lugar: s ? `en ${s.n}, ${s.l}` : "fuera del índice", tipo: "Punto", ilsis: p ? p.ilsis100 : null, orden: p ? p.orden : null, decil: p ? p.decil : null, comp: Object.fromEntries(MOD[st.etapa].top.map(t => [t.c, p ? 100 * p[t.c] : null])), dist: k => dm[k].m};
+}
+function tablaComparar() {
+  const X = MOD[st.etapa], ev = st.cand.map(evaluar);
+  const pesados = Object.entries(X.peso).filter(([c]) => X.vars[c].distancia).sort((a, b) => b[1].w - a[1].w).slice(0, 6).map(([c]) => c);
+  const filas = [["Puntaje total", x => x.ilsis, 1, "max"], ["Puesto", x => x.orden, 0, "min"], ...X.top.map(t => [`${NOMBRE[t.c]} (de 0 a 100)`, x => x.comp[t.c], 1, "max"]),
+    ...pesados.map(c => [`${X.vars[c].etiqueta} · min a pie`, x => x.dist(c) === undefined ? null : minutos(x.dist(c)), 0, "min"])];
+  return {ev, filas, pesados};
+}
+function vistaComparar() {
+  if (!st.cand.length) { $("v-comparar").innerHTML = `<div class="vacio ayuda"><b>Aún no hay candidatos.</b><ol><li>Elija un sector en el mapa, el buscador o el ranking.</li><li>Pulse «+ Agregar a Comparar». También puede agregar un punto de prueba.</li><li>Junte hasta cuatro y compárelos aquí, etapa por etapa.</li></ol></div>`; return; }
+  const {ev, filas} = tablaComparar();
+  const celdas = filas.map(([t, f, d, mejor]) => {
+    const v = ev.map(x => x ? f(x) : null), ok = v.filter(x => x !== null && x !== undefined), b = ok.length > 1 ? (mejor === "max" ? Math.max(...ok) : Math.min(...ok)) : null;
+    return `<tr><th scope="row">${esc(t)}</th>${v.map(x => `<td class="${x !== null && x === b ? "mejor" : ""}">${x === null || x === undefined ? "—" : fmt(x, d)}</td>`).join("")}</tr>`;
+  }).join("");
+  $("v-comparar").innerHTML = `<p class="sub" style="margin:0 0 10px">Valores en ${esc(E().nombre.toLowerCase())}; cambie la etapa arriba para comparar en otra. En gris, el mejor de cada fila.</p>
+<div class="tabla"><table class="cmp"><thead><tr><th></th>${ev.map((x, j) => `<th scope="col">${LETRAS[j]} · ${x ? esc(x.nombre) : "Punto"}<small>${x ? esc(x.lugar) : "cargando calles"}</small><button class="quitar" data-quitar="${j}" aria-label="Quitar ${LETRAS[j]}">Quitar</button></th>`).join("")}</tr></thead><tbody>${celdas}</tbody></table></div>
+<div class="acc">${st.cand.map((c, j) => c.t === "s" ? `<button class="btn chico" data-i="${porCod.get(c.c)}" data-desde="comparar">Ver ${LETRAS[j]}</button>` : "").join("")}<button class="btn chico" id="csv-comp">Descargar comparación (CSV)</button><button class="btn chico" id="vaciar">Vaciar</button></div>
+<p class="nota">Los minutos son a pie por las calles hasta el servicio más cercano de cada tipo; se muestran los seis trayectos que más pesan en el puntaje de esta etapa. El puntaje de un punto de prueba es una estimación.</p>`;
+}
+function csv(nombre, filas) {
+  const txt = "﻿" + filas.map(f => f.map(x => { const s = x === null || x === undefined ? "" : String(x); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(";")).join("\r\n");
+  if (window.claude && claude.use) { claude.use("downloads").then(dl => { if (dl) return dl.save({filename: nombre, data: txt}); bajar(); }).catch(e => { if (e && e.code !== "declined") $("aviso").textContent = "No se pudo descargar el archivo en esta vista."; }); return; }
+  bajar();
+  function bajar() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type: "text/csv;charset=utf-8"})); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+}
+const num = (x, d = 1) => x === null || x === undefined ? "" : fmt(x, d).replace(/\./g, "");
+function csvRanking() {
+  const e = E(), X = MOD[st.etapa], idx = filtrados();
+  csv(`ilsis_v2_${st.etapa}_ranking.csv`, [["puesto", "codigo_sector", "sector", "localidad", "ilsis_v2", "decil", ...X.top.map(t => t.c)],
+    ...idx.map(i => [e.orden[i], D.sectores[i].c, D.sectores[i].n, D.sectores[i].l, num(e.ilsis[i]), e.decil[i], ...X.top.map(t => num(X.M.componentes[t.c][i]))])]);
+}
+function csvComparar() {
+  const X = MOD[st.etapa], ev = st.cand.map(evaluar), tr = E().trayectos.map(t => t.clave);
+  csv(`ilsis_v2_${st.etapa}_comparacion.csv`, [["candidato", "tipo", "nombre", "lugar", "ilsis_v2", "puesto", "decil", ...X.top.map(t => t.c), ...tr.map(c => `min_${c}`)],
+    ...ev.map((x, j) => x ? [LETRAS[j], x.tipo, x.nombre, x.lugar, num(x.ilsis), x.orden ?? "", x.decil ?? "", ...X.top.map(t => num(x.comp[t.c])), ...tr.map(c => minutos(x.dist(c)))] : [LETRAS[j], "Punto", "", "", "", "", ""])]);
+}
+
+/* ---------- estado ---------- */
+function guardar() {
+  const s = D.sectores[st.sel];
+  try { localStorage.setItem("ilsis-v2-visor", JSON.stringify({etapa: st.etapa, sel: s.c, cand: st.cand})); } catch (e) {}
+  const p = st.punto ? `-p-${Math.round(st.punto.x)}-${Math.round(st.punto.y)}-${st.punto.i === null ? 0 : D.sectores[st.punto.i].c}` : "";
+  history.replaceState(null, "", `#${st.etapa}-${s.c}${p}`);
+}
+function enfocar(x, y, ancho) { const w = Math.min(vb.w, ancho), hh = w * vb.h / vb.w; vb = {x: x - w / 2, y: y - hh / 2, w, h: hh}; if (innerWidth > 1060) vb.x += 235 * escala(); ponerVB(); }
+function centroVis() { const r = svg.getBoundingClientRect(), sx = innerWidth > 1060 ? r.left + (r.width - 470) / 2 : r.left + r.width / 2; return pt({clientX: sx, clientY: r.top + r.height / 2}); }
+function elegir(i, centrar, desde = null) {
+  st.sel = i; st.todos = false; st.punto = null; st.modo = "sector"; st.ruta = null; st.desde = desde; $("aviso").textContent = "";
+  pintar(); abrir("sector");
+  if (centrar) enfocar(D.sectores[i].x, D.sectores[i].y, W / 4);
+}
+if (st.sel === null) st.sel = E().orden.indexOf(1);
+const pedirPunto = () => { $("aviso").textContent = "Toque cualquier lugar del mapa para poner el punto de prueba"; };
+
+/* ---------- buscador ---------- */
+const busc = $("buscar"), res = $("res");
+let resultados = [], activo = -1;
+function buscar() {
+  const q = sinTilde(busc.value.trim());
+  if (!q) { resultados = []; } else {
+    const r = [];
+    D.sectores.forEach((s, i) => { const n = sinTilde(s.n), l = sinTilde(s.l), c = String(s.c); let p = -1; if (n.startsWith(q) || c === q) p = 0; else if (n.includes(q)) p = 1; else if (l.includes(q) || c.startsWith(q)) p = 2; if (p >= 0) r.push([p, E().orden[i], i]); });
+    resultados = r.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 8).map(x => x[2]);
+  }
+  activo = resultados.length ? 0 : -1;
+  res.innerHTML = resultados.map((i, j) => `<li role="option" id="op-${j}" data-i="${i}" aria-selected="${j === activo}">${esc(D.sectores[i].n)}<small>${esc(D.sectores[i].l)} · puesto ${fmt(E().orden[i])} · ILSIS ${fmt(E().ilsis[i], 1)}</small></li>`).join("") || (q ? `<li role="option" aria-disabled="true">Sin resultados</li>` : "");
+  busc.setAttribute("aria-expanded", !!q);
+  busc.setAttribute("aria-activedescendant", activo >= 0 ? "op-" + activo : "");
+}
+function tomar(j) { const i = resultados[j]; if (i === undefined) return; busc.value = ""; buscar(); busc.blur(); elegir(i, true); }
+busc.addEventListener("input", buscar);
+busc.addEventListener("keydown", ev => {
+  if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); if (!resultados.length) return; activo = (activo + (ev.key === "ArrowDown" ? 1 : -1) + resultados.length) % resultados.length; [...res.children].forEach((li, j) => li.setAttribute("aria-selected", j === activo)); busc.setAttribute("aria-activedescendant", "op-" + activo); }
+  else if (ev.key === "Enter") { ev.preventDefault(); tomar(activo); }
+  else if (ev.key === "Escape") { busc.value = ""; buscar(); }
+});
+res.addEventListener("pointerdown", ev => { const li = ev.target.closest("li[data-i]"); if (li) { ev.preventDefault(); tomar([...res.children].indexOf(li)); } });
+
+/* ---------- eventos ---------- */
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const g = b.parentElement.id;
+  if (b.id === "abrir-intro") { $("intro").showModal(); return; }
+  if (b.id === "tema") { const h = document.documentElement, osc = (h.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark"; h.dataset.theme = osc ? "light" : "dark"; try { localStorage.setItem("ilsis-v2-tema", h.dataset.theme); } catch (e) {} temaBoton(); pintar(); return; }
+  if (b.id === "cerrar-intro") { $("intro").close(); return; }
+  if (b.dataset.tab) { if (b.classList.contains("atras")) st.desde = null; abrir(b.dataset.tab); }
+  else if (g === "etapa") { st.etapa = b.dataset.v; st.filtro = null; st.decs = []; st.ruta = null; pintar(); }
+  else if (g === "color" || g === "b-por") { st.color = b.dataset.v; st.decs = []; pintar(); }
+  else if (b.dataset.dec) { const d = +b.dataset.dec; st.decs = st.decs.includes(d) ? st.decs.filter(x => x !== d) : [...st.decs, d]; st.nRank = 25; pintar(); }
+  else if (b.id === "dec-todos") { st.decs = []; pintar(); }
+  else if (b.id === "ver-detalle") $("panel").scrollIntoView({behavior: "smooth", block: "start"});
+  else if (b.id === "ver-ley") { const m = $("mapa").classList.toggle("ley-abierta"); b.setAttribute("aria-expanded", m); }
+  else if (g === "vistamapa") { st.vista = b.dataset.v; barras(); }
+  else if (g === "modo") { st.modo = b.dataset.v; if (st.modo === "sector") { st.punto = null; $("aviso").textContent = ""; } else if (!st.punto) pedirPunto(); pintar(); abrir("sector"); }
+  else if (g === "filtro") { st.filtro = st.filtro === b.dataset.v ? null : b.dataset.v; st.nRank = 25; pintar(); }
+  else if (b.id === "mas") { st.todos = !st.todos; vistaSector(); }
+  else if (b.id === "mas-rank") { st.nRank += 25; vistaRanking(); }
+  else if (b.id === "limpiar") { st.filtro = null; st.loc = ""; st.decs = []; st.nRank = 25; pintar(); }
+  else if (b.id === "csv-rank") csvRanking();
+  else if (b.id === "csv-comp") csvComparar();
+  else if (b.id === "vaciar") { st.cand = []; pintar(); }
+  else if (b.dataset.quitar !== undefined) { st.cand.splice(+b.dataset.quitar, 1); pintar(); }
+  else if (b.id === "comparar") { st.cand.push({t: "s", c: D.sectores[st.sel].c}); pintar(); $("aviso").textContent = `${D.sectores[st.sel].n} quedó en Comparar como ${LETRAS[st.cand.length - 1]}`; setTimeout(() => { if ($("aviso").textContent.includes("Comparar como")) $("aviso").textContent = ""; }, 2500); }
+  else if (b.id === "comparar-punto") { st.cand.push({t: "p", x: Math.round(st.punto.x), y: Math.round(st.punto.y), i: st.punto.i === null ? null : D.sectores[st.punto.i].c}); pintar(); $("aviso").textContent = `El punto quedó en Comparar como ${LETRAS[st.cand.length - 1]}`; setTimeout(() => { if ($("aviso").textContent.includes("Comparar como")) $("aviso").textContent = ""; }, 2500); }
+  else if (b.id === "probar") { st.modo = "punto"; pedirPunto(); pintar(); }
+  else if (b.id === "volver") { st.punto = null; st.modo = "sector"; st.ruta = null; $("aviso").textContent = ""; pintar(); }
+  else if (b.dataset.r) { st.ruta = b.dataset.r; document.querySelectorAll("button.tr").forEach(x => x.setAttribute("aria-pressed", x.dataset.r === st.ruta)); encima(); calles(); }
+  else if (b.dataset.i !== undefined) elegir(+b.dataset.i, true, b.dataset.desde || null);
+});
+document.addEventListener("change", ev => { if (ev.target.id === "f-loc") { st.loc = ev.target.value; st.nRank = 25; pintar(); const ids = filtrados(); if (st.loc && ids.length) { const xs = ids.map(i => D.sectores[i].x), ys = ids.map(i => D.sectores[i].y); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); enfocar((x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, (y1 - y0) * vb.w / vb.h) * 1.4 + 60); } } });
+document.addEventListener("keydown", ev => {
+  const t = ev.target.closest('[role="tab"]'); if (!t || !["ArrowLeft", "ArrowRight"].includes(ev.key)) return;
+  const tabs = [...document.querySelectorAll('[role="tab"]')], j = (tabs.indexOf(t) + (ev.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+  abrir(tabs[j].dataset.tab); tabs[j].focus();
+});
+const pt = ev => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+const zoom = (f, c) => { c = c || centroVis(); const w = Math.min(W * 1.2, Math.max(W / 120, vb.w * f)), k = w / vb.w; vb = {x: c.x - (c.x - vb.x) * k, y: c.y - (c.y - vb.y) * k, w, h: vb.h * k}; ponerVB(); };
+svg.addEventListener("wheel", ev => { ev.preventDefault(); zoom(ev.deltaY > 0 ? 1.2 : 1 / 1.2, pt(ev)); }, {passive: false});
+const toques = new Map(); let arr = null, movido = false, pinza = null;
+svg.addEventListener("pointerdown", ev => {
+  toques.set(ev.pointerId, {x: ev.clientX, y: ev.clientY}); svg.setPointerCapture(ev.pointerId);
+  if (toques.size === 2) { const [a, b] = [...toques.values()]; pinza = {d: Math.hypot(a.x - b.x, a.y - b.y)}; movido = true; return; }
+  arr = {p: pt(ev), cx: ev.clientX, cy: ev.clientY, el: ev.target.closest(".sec")}; movido = false;
+});
+svg.addEventListener("pointermove", ev => {
+  const t = $("tip");
+  if (toques.has(ev.pointerId)) toques.set(ev.pointerId, {x: ev.clientX, y: ev.clientY});
+  if (pinza && toques.size === 2) { const [a, b] = [...toques.values()], d = Math.hypot(a.x - b.x, a.y - b.y); const m = pt({clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2}); zoom(pinza.d / d, m); pinza.d = d; return; }
+  if (arr) { if (Math.hypot(ev.clientX - arr.cx, ev.clientY - arr.cy) > 6) movido = true; if (movido) { svg.classList.add("arr"); const p = pt(ev); vb.x -= p.x - arr.p.x; vb.y -= p.y - arr.p.y; ponerVB(); } t.style.display = "none"; return; }
+  const el = ev.target.closest(".sec");
+  if (!el || ev.pointerType === "touch") { t.style.display = "none"; return; }
+  const i = +el.dataset.i, e = E(), r = $("mapa").getBoundingClientRect();
+  t.textContent = `${D.sectores[i].n} · ${D.sectores[i].l} · ILSIS V2 ${fmt(e.ilsis[i], 1)} · puesto ${fmt(e.orden[i])}`;
+  t.style.display = "block"; t.style.left = Math.min(ev.clientX - r.left + 14, r.width - 270) + "px"; t.style.top = ev.clientY - r.top + 14 + "px";
+});
+const soltar = ev => {
+  toques.delete(ev.pointerId);
+  if (toques.size < 2) pinza = null;
+  if (toques.size) return;
+  svg.classList.remove("arr");
+  if (arr && !movido) {
+    if (st.modo === "punto" && R.ok) { st.punto = {x: arr.p.x * ESC, y: arr.p.y * ESC, i: arr.el ? +arr.el.dataset.i : null}; st.todos = false; $("aviso").textContent = ""; pintar(); abrir("sector"); }
+    else if (arr.el) elegir(+arr.el.dataset.i, false);
+  }
+  arr = null;
+};
+svg.addEventListener("pointerup", soltar); svg.addEventListener("pointercancel", soltar);
+svg.addEventListener("pointerleave", () => { $("tip").style.display = "none"; });
+$("zmas").onclick = () => zoom(1 / 1.5); $("zmenos").onclick = () => zoom(1.5);
+function inicio() {
+  vb = {x: 0, y: 0, w: W, h: H};
+  const r = svg.getBoundingClientRect();
+  if (innerWidth > 1060 && r.width) { const k = Math.max(W / r.width, H / r.height), libre = r.width - 470; vb.x = (r.width - libre) / 2 * k; }
+  ponerVB();
+}
+function temaBoton() { const osc = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark"; $("tema").textContent = osc ? "☀ Día" : "☾ Noche"; $("tema").setAttribute("aria-label", osc ? "Cambiar a modo día" : "Cambiar a modo noche"); }
+temaBoton();
+$("zcen").onclick = inicio;
+$("zcapas").onclick = () => { const c = $("capas"), abrir = c.hidden; c.hidden = !abrir; $("zcapas").setAttribute("aria-expanded", abrir); };
+document.querySelectorAll("[data-capa]").forEach(i => { i.checked = st.capas[i.dataset.capa]; i.addEventListener("change", () => {
+  st.capas[i.dataset.capa] = i.checked; try { localStorage.setItem("ilsis-v2-capas", JSON.stringify(st.capas)); } catch (e) {}
+  gL.style.display = st.capas.loc ? "" : "none"; pintar();
+}); });
+gL.style.display = st.capas.loc ? "" : "none";
+$("zsel").onclick = () => { const o = origen(); enfocar(o.x / ESC, o.y / ESC, W / 6); };
+new ResizeObserver(() => { document.documentElement.style.setProperty("--alto-top", $("top").offsetHeight + "px"); ponerVB(); }).observe(document.body);
+addEventListener("hashchange", () => { const antes = st.etapa; if (!leerHash()) return; if (antes !== st.etapa) st.filtro = null; pintar(); });
+ponerVB(); pintar(); inicio();
+$("intro").addEventListener("close", () => { try { localStorage.setItem("ilsis-v2-intro", "1"); } catch (e) {} });
+
+const s = document.createElement("script");
+s.src = "red.js";
+s.onload = () => {
+  if (!prepararRed()) { $("aviso").textContent = "No se pudieron leer las calles; el visor sigue con los datos de cada sector."; return; }
+  $("b-punto").disabled = false;
+  $("aviso").textContent = "";
+  if (st.modo === "punto" && !st.punto) pedirPunto();
+  pintar(); ponerVB();
+};
+s.onerror = () => { $("aviso").textContent = "Las calles no están disponibles (falta red.js); el visor sigue con los datos de cada sector."; };
+document.body.appendChild(s);
+}
+</script>
+</body>
+</html>

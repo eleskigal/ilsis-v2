@@ -1,0 +1,36 @@
+2026-12-09 18:51:31 | INFO     | ilsis_v2.flujo | ILSIS V2 2.0.1 · origen=interior · sectores v1222 · cruces=locales
+2026-12-09 18:51:31 | INFO     | ilsis_v2.flujo | distancias desde caché (huella 4654a5f586cb1be9)
+2026-12-09 18:51:31 | INFO     | ilsis_v2.flujo | calcular_distancias terminado en 0.1 s
+2026-12-09 18:51:34 | INFO     | ilsis_v2.calculo | inmediatez: 27 variables, 20 medidas caminando
+2026-12-09 18:51:34 | INFO     | ilsis_v2.calculo | inmediatez: ILSIS 15.7–74.9; decil 1 con 110 sectores
+2026-12-09 18:51:36 | INFO     | ilsis_v2.calculo | emergencia: 32 variables, 25 medidas caminando
+2026-12-09 18:51:36 | INFO     | ilsis_v2.calculo | emergencia: ILSIS 16.0–78.2; decil 1 con 110 sectores
+2026-12-09 18:51:36 | WARNING  | ilsis_v2.controles | aviso · integracion.equidad · pesos suman 1 · suma = 1.000200
+2026-12-09 18:51:38 | INFO     | ilsis_v2.calculo | integracion: 33 variables, 23 medidas caminando
+2026-12-09 18:51:38 | INFO     | ilsis_v2.calculo | integracion: ILSIS 7.1–87.2; decil 1 con 110 sectores
+2026-12-09 18:51:42 | INFO     | ilsis_v2.salidas | libro ILSIS_V2.xlsx con 6 hojas
+2026-12-09 18:51:42 | INFO     | ilsis_v2.salidas | escribir terminado en 4.5 s
+2026-12-09 18:51:42 | INFO     | ilsis_v2.flujo | ILSIS V2 terminado en 11.2 s · 171 controles, 2 avisos
+2026-12-09 18:51:42 | INFO     | ilsis_v2.flujo | ILSIS V2 2.0.1 · origen=centroide · sectores v1222 · cruces=locales
+2026-12-09 18:51:42 | INFO     | ilsis_v2.flujo | distancias desde caché (huella cbda8a8cdae85fe2)
+2026-12-09 18:51:42 | INFO     | ilsis_v2.flujo | calcular_distancias terminado en 0.1 s
+2026-12-09 18:51:43 | INFO     | ilsis_v2.calculo | inmediatez: 27 variables, 20 medidas caminando
+2026-12-09 18:51:43 | INFO     | ilsis_v2.calculo | inmediatez: ILSIS 15.2–74.9; decil 1 con 110 sectores
+2026-12-09 18:51:44 | INFO     | ilsis_v2.calculo | emergencia: 32 variables, 25 medidas caminando
+2026-12-09 18:51:44 | INFO     | ilsis_v2.calculo | emergencia: ILSIS 15.8–78.2; decil 1 con 110 sectores
+2026-12-09 18:51:44 | WARNING  | ilsis_v2.controles | aviso · integracion.equidad · pesos suman 1 · suma = 1.000200
+2026-12-09 18:51:44 | INFO     | ilsis_v2.calculo | integracion: 33 variables, 23 medidas caminando
+2026-12-09 18:51:44 | INFO     | ilsis_v2.calculo | integracion: ILSIS 7.0–87.2; decil 1 con 110 sectores
+2026-12-09 18:51:44 | INFO     | ilsis_v2.flujo | ILSIS V2 terminado en 1.8 s · 171 controles, 2 avisos
+2026-12-09 18:51:58 | INFO     | ilsis_v2.mapas | mapas: ilsis_v2_mapas.gpkg con 1171 sectores y 19 localidades; 24 imágenes
+2026-12-09 18:51:58 | ERROR    | ilsis_v2.mapas | falló escribir tras 15.9 s
+Traceback (most recent call last):
+  File "D:\Distrito\Localizacion\indice_v2\ilsis_v2\registro.py", line 55, in envoltura
+    resultado = func(*args, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Distrito\Localizacion\indice_v2\ilsis_v2\mapas.py", line 138, in escribir
+    from . import visor
+  File "D:\Distrito\Localizacion\indice_v2\ilsis_v2\visor.py", line 165
+    (destino / "red.js").write_text("window.ILSIS_RED=" + texto_red + ";
+                                                                      ^
+SyntaxError: unterminated string literal (detected at line 165)

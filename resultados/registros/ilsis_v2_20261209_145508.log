@@ -1,0 +1,18 @@
+2026-12-09 14:55:08 | INFO     | ilsis_v2.flujo | ILSIS V2 2.0.1 · origen=interior · sectores v1222 · cruces=locales
+2026-12-09 14:55:08 | INFO     | ilsis_v2.flujo | distancias desde caché (huella 4654a5f586cb1be9)
+2026-12-09 14:55:08 | INFO     | ilsis_v2.flujo | calcular_distancias terminado en 0.0 s
+2026-12-09 14:55:10 | INFO     | ilsis_v2.calculo | inmediatez: 27 variables, 20 medidas caminando
+2026-12-09 14:55:10 | INFO     | ilsis_v2.calculo | inmediatez: ILSIS 15.7–74.9; decil 1 con 110 sectores
+2026-12-09 14:55:13 | INFO     | ilsis_v2.calculo | emergencia: 32 variables, 25 medidas caminando
+2026-12-09 14:55:13 | INFO     | ilsis_v2.calculo | emergencia: ILSIS 16.0–78.2; decil 1 con 110 sectores
+2026-12-09 14:55:13 | WARNING  | ilsis_v2.controles | aviso · integracion.equidad · pesos suman 1 · suma = 1.000200
+2026-12-09 14:55:15 | INFO     | ilsis_v2.calculo | integracion: 33 variables, 23 medidas caminando
+2026-12-09 14:55:15 | INFO     | ilsis_v2.calculo | integracion: ILSIS 7.1–87.2; decil 1 con 110 sectores
+2026-12-09 14:55:19 | INFO     | ilsis_v2.salidas | libro ILSIS_V2.xlsx con 6 hojas
+2026-12-09 14:55:19 | INFO     | ilsis_v2.salidas | escribir terminado en 4.3 s
+2026-12-09 14:55:19 | INFO     | ilsis_v2.flujo | ILSIS V2 terminado en 11.5 s · 171 controles, 2 avisos
+2026-12-09 14:55:19 | INFO     | ilsis_v2 | salida parquet_inmediatez: ilsis_v2_inmediatez.parquet
+2026-12-09 14:55:19 | INFO     | ilsis_v2 | salida parquet_emergencia: ilsis_v2_emergencia.parquet
+2026-12-09 14:55:19 | INFO     | ilsis_v2 | salida parquet_integracion: ilsis_v2_integracion.parquet
+2026-12-09 14:55:19 | INFO     | ilsis_v2 | salida excel: ILSIS_V2.xlsx
+2026-12-09 14:55:19 | INFO     | ilsis_v2 | salida manifiesto: ILSIS_V2_manifiesto.json

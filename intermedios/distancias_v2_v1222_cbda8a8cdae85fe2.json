@@ -1,0 +1,776 @@
+{
+ "tramos_originales": 136957,
+ "t_unidas": 460,
+ "cruces_unidos": 110,
+ "tramos_partidos": 540,
+ "conectores": 131,
+ "nodos_fusionados": 398,
+ "n_nodos": 93124,
+ "n_nodos_total": 93422,
+ "n_paralelos": 227,
+ "controles": [
+  {
+   "control": "geometrías válidas",
+   "ambito": "sectores",
+   "superado": false,
+   "severidad": "aviso",
+   "detalle": "1 geometrías inválidas reparadas"
+  },
+  {
+   "control": "llave única",
+   "ambito": "sectores",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "1.171 filas. cod_sca único"
+  },
+  {
+   "control": "origen dentro del sector",
+   "ambito": "sectores",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "26 orígenes reubicados dentro del polígono"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.vias",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.vias",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "2070 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.corazones",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.corazones",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "97701 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.abrazar",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.abrazar",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "4 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.amar",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.amar",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "13 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.atrapasuenos",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.atrapasuenos",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "26 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.jardines",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.jardines",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "335 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.transitorio",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.transitorio",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "10 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.crecer",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.crecer",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "16 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.integrarte",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.integrarte",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "25 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.cadis",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.cadis",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "1 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.juventud",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.juventud",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "19 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.proteger",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.proteger",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "6 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.comisarias",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.comisarias",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "37 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.lavanderias",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.lavanderias",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "16 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.comedores",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.comedores",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "143 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.cdc",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.cdc",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "27 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.centro_dia",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.centro_dia",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "29 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.lgbti",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.lgbti",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "5 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.arte_cuidarte",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.arte_cuidarte",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "27 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.colegios_pub",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.colegios_pub",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "830 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.colegios_priv",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.colegios_priv",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "1765 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.ips_pub",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.ips_pub",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "135 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.ips_priv",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.ips_priv",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "2764 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.cade",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.cade",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "34 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.justicia",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.justicia",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "17 elementos"
+  },
+  {
+   "control": "geometrías válidas",
+   "ambito": "capa.cultura",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 geometrías inválidas reparadas"
+  },
+  {
+   "control": "capa con elementos",
+   "ambito": "capa.cultura",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "19 elementos"
+  },
+  {
+   "control": "componente principal dominante",
+   "ambito": "red",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "99.7% de los nodos en el componente principal (45 componentes)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.vias",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.vias",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.corazones",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.corazones",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.abrazar",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.abrazar",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.amar",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.amar",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.atrapasuenos",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.atrapasuenos",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.jardines",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.jardines",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.transitorio",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.transitorio",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.crecer",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.crecer",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.integrarte",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.integrarte",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.cadis",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.cadis",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.juventud",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.juventud",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.proteger",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.proteger",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.comisarias",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.comisarias",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.lavanderias",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.lavanderias",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.comedores",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.comedores",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.cdc",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.cdc",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.centro_dia",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.centro_dia",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.lgbti",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.lgbti",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.arte_cuidarte",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.arte_cuidarte",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.colegios_pub",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.colegios_pub",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.colegios_priv",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.colegios_priv",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.ips_pub",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.ips_pub",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.ips_priv",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.ips_priv",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.cade",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.cade",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.justicia",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.justicia",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "caminando ≥ línea recta",
+   "ambito": "distancias.cultura",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "0 sectores con recorrido menor que la recta"
+  },
+  {
+   "control": "recorrido ajustado a la recta",
+   "ambito": "distancias.cultura",
+   "superado": true,
+   "severidad": "aviso",
+   "detalle": "0 de 1171 sectores (0.0%)"
+  },
+  {
+   "control": "distancias finitas y ≥ 0",
+   "ambito": "distancias",
+   "superado": true,
+   "severidad": "bloqueante",
+   "detalle": "26 variables válidas"
+  }
+ ]
+}
