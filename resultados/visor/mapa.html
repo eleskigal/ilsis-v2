@@ -326,7 +326,7 @@ a.btn-q{display:inline-flex;align-items:center;text-decoration:none}
 <p class="kick">ILSIS V2 · Índice de Localización de Servicios de Integración Social</p>
 <h2 id="intro-t" tabindex="-1" autofocus>¿Dónde conviene ubicar un servicio para la población víctima en Bogotá?</h2>
 <p>Esta herramienta califica cada uno de los <b>1.109 sectores catastrales</b> de Bogotá de 0 a 100 según qué tan favorable es para ubicar allí un servicio de atención a la población víctima del conflicto armado. <b>Más puntaje, mejor lugar.</b></p>
-<p>La calificación junta tres aspectos: que el lugar esté <b>bien conectado</b>, cerca de vías principales, zonas productivas y otros servicios (eficiencia); que tenga cerca los servicios clave o viva cerca la población que los necesita, según la etapa (equidad); y, en las dos primeras etapas, que sea un <b>entorno seguro</b> (seguridad). Cada etapa de la atención, inmediatez, emergencia e integración local, le da un peso distinto a cada aspecto.</p>
+<p>La calificación junta tres aspectos, que son que el lugar esté <b>bien conectado</b>, cerca de vías principales, zonas productivas y otros servicios (eficiencia); que tenga cerca los servicios clave o viva cerca la población que los necesita, según la etapa (equidad); y, en las dos primeras etapas, que sea un <b>entorno seguro</b> (seguridad). Cada etapa de la atención, inmediatez, emergencia e integración local, le da un peso distinto a cada aspecto.</p>
 <p>Las distancias se miden <b>caminando por las calles</b>, no en línea recta, porque eso es lo que de verdad recorre una persona para llegar.</p>
 <ol class="pasos">
 <li><span class="k">1</span><span><b>Busque o toque un sector en el mapa</b>Verá su puntaje y una frase que dice qué tan bueno es y qué le resta.</span></li>
@@ -338,12 +338,12 @@ a.btn-q{display:inline-flex;align-items:center;text-decoration:none}
 <dt>Puesto</dt><dd>Lugar del sector entre los 1.109 de Bogotá; el 1 es el mejor.</dd>
 <dt>Decil</dt><dd>Los sectores se reparten en 10 grupos del mismo tamaño; el decil 1 es el 10% con mejor puntaje y el 10, el 10% con menor puntaje. En el mapa, más oscuro es mejor.</dd>
 <dt>Momento de la atención</dt><dd>Inmediatez son los primeros días tras el desplazamiento o la declaración; emergencia, los meses siguientes, con el hogar ya inscrito como víctima; integración local, cuando el hogar decide quedarse en Bogotá. Cada momento necesita cosas distintas, por eso el puntaje cambia.</dd>
-<dt>Eficiencia</dt><dd>Qué tan bien conectado está el lugar: cercanía a pie a vías principales, zonas productivas y variedad de servicios.</dd>
+<dt>Eficiencia</dt><dd>Qué tan bien conectado está el lugar, según su cercanía a pie a vías principales y zonas productivas y la variedad de servicios.</dd>
 <dt>Equidad</dt><dd>En inmediatez y emergencia, qué tan cerca quedan a pie los servicios que la población víctima necesita; en integración local, cuánta población que necesita el servicio vive en el sector.</dd>
 <dt>Seguridad</dt><dd>Qué tan bajos son los delitos registrados en el sector frente al resto de la ciudad.</dd>
 <dt>Ayuda de arriendo A, B, C y D</dt><dd>Cuatro montos mensuales de ayuda para pagar arriendo, de $388.000 (A) a $941.000 (D). En inmediatez se muestra con cuáles alcanza el arriendo promedio del sector.</dd>
 <dt>PIMI</dt><dd>Zonas con intervención de mejoramiento integral de barrios del Distrito; se muestra en integración local.</dd>
-<dt>Distancia que ya no da puntos</dt><dd>Para cada servicio hay una distancia a partir de la cual el sector deja de ganar puntos por cercanía: la que solo superan los sectores más lejanos de la ciudad.</dd>
+<dt>Distancia que ya no da puntos</dt><dd>Para cada servicio hay una distancia a partir de la cual el sector deja de ganar puntos por cercanía, que es la que solo superan los sectores más lejanos de la ciudad.</dd>
 <dt>Minutos a pie</dt><dd>Se calculan a 4,8 km por hora, unos 80 metros por minuto. Son una referencia, no una medición.</dd>
 </dl></details>
 <p class="nota">Fuente: libros ILSIS de la Consejería de Paz, Víctimas y Reconciliación; malla vial integral de Bogotá (2024); sectores catastrales (UAECD). Dato preliminar, 2026.</p>
@@ -403,9 +403,9 @@ const COLC = ["var(--c1)", "var(--c2)", "var(--c3)"];
 const NOMBRE = {eficiencia: "Eficiencia", equidad: "Equidad", seguridad: "Seguridad", servicios: "Servicios"};
 const TECNICO = {eficiencia: "Qué tan bien conectado está el lugar", equidad: "Qué tan cerca quedan los servicios o la población que los necesita", seguridad: "Qué tan bajos son los delitos"};
 const MOMENTO = {
-  inmediatez: "Los primeros días: la persona acaba de llegar desplazada o de declarar, y necesita techo, comida y orientación. Aquí también cuenta si alcanza la ayuda de arriendo.",
-  emergencia: "Los meses siguientes: el hogar ya está inscrito como víctima y recibe ayuda para cubrir lo básico mientras se estabiliza.",
-  integracion: "Cuando el hogar decide quedarse en Bogotá y rehacer su vida aquí: conviene que el servicio quede donde vive la población que lo necesita."};
+  inmediatez: "En los primeros días, la persona acaba de llegar desplazada o de declarar y necesita techo, comida y orientación; por eso aquí también cuenta si alcanza la ayuda de arriendo.",
+  emergencia: "En los meses siguientes, el hogar ya está inscrito como víctima y recibe ayuda para cubrir lo básico mientras se estabiliza.",
+  integracion: "Cuando el hogar decide quedarse en Bogotá y rehacer su vida aquí, conviene que el servicio quede donde vive la población que lo necesita."};
 const pesos = n => "$" + fmt(n);
 const LETRAS = "ABCD";
 const st = {etapa: "inmediatez", color: "ilsis", filtro: null, loc: "", sel: null, todos: false, modo: "sector", punto: null, ruta: null, tab: "sector", vista: "mapa", decs: [], capas: {color: true, loc: true, nombres: true, calles: true, vias: true, servicios: true}, desde: null, nRank: 25, cand: []};
@@ -698,7 +698,7 @@ function encima() {
 
 /* ---------- encabezado y pestañas ---------- */
 function explica(c) {
-  if (c === "eficiencia") return "Qué tan bien conectado está el lugar: cercanía a pie a vías principales, zonas productivas y servicios.";
+  if (c === "eficiencia") return "Qué tan bien conectado está el lugar, según su cercanía a pie a vías principales, zonas productivas y servicios.";
   if (c === "seguridad") return "Qué tan bajos son los delitos registrados en el sector frente al resto de la ciudad.";
   if (c === "equidad") return MOD[st.etapa].P.equidad.terminos.some(([t]) => t === "servicios") ? "Qué tan cerca quedan, a pie, los servicios que la población víctima necesita en esta etapa." : "Cuánta población que necesita el servicio vive en el sector.";
   return "";
@@ -711,7 +711,7 @@ function tarjeta(val, dist, x, orden, decil) {
   if (top && top.l >= .5) {
     const v = X.vars[top.c], d = v.distancia ? dist(top.c) : null, nom = d !== null ? v.etiqueta.replace(/^Cercanía a /i, "") : v.etiqueta;
     resta = `<div class="tile"><span>Lo que más le resta</span><b class="r">−${fmt(top.l, 1)}</b><em>${esc(nom)}${d !== null ? ` · ${minutos(d)} min a pie` : ""}</em></div>`;
-    frase = d !== null ? `Lo que más le resta es la distancia a ${esc(nom.toLowerCase())}: queda a ${minutos(d)} minutos a pie.` : `Lo que más le resta es su resultado en «${esc(nom)}».`;
+    frase = d !== null ? `Lo que más le resta es la distancia a ${esc(nom.toLowerCase())}, que queda a ${minutos(d)} minutos a pie.` : `Lo que más le resta es su resultado en «${esc(nom)}».`;
   }
   return `<div class="score-card"><p class="veredicto"><i class="nv nv${lvl}" aria-hidden="true"></i>${nivel} <span>para ${esc(et)}</span></p>
 <div class="score"><div class="num">${fmt(x, 1)}</div><div class="de">puntos<br>de 100</div></div>
@@ -783,9 +783,9 @@ function desglose(val, ref, dist) {
     return `<details class="comp"${j ? "" : " open"}><summary><span class="sw" style="background:${COLC[j]}"></span><span class="t">${NOMBRE[t.c]}<em>Aquí saca ${fmt(100 * val[t.c], 0)} de 100 en este aspecto</em></span><span class="p">${fmt(100 * t.w * val[t.c], 1)} pts${dif}</span></summary><p class="que">${explica(t.c)} Cada variable va de 0 a 100: 100 es lo mejor de la ciudad.</p>${filas}</details>`;
   }).join("");
   const pierde = Object.entries(X.peso).map(([c, p]) => ({c, l: 100 * p.w * (1 - val["n_" + c])})).sort((a, b) => b.l - a.l).slice(0, 3)
-    .map(({c, l}) => { const v = X.vars[c], d = v.distancia ? dist(c) : null; return `<li>${esc(v.etiqueta)}${d !== null ? ` (a ${minutos(d)} min a pie; a más de ${km(cero(v, X.M.est[c]))} ya no da puntos)` : ""}: <span class="r">−${fmt(l, 1)}</span></li>`; }).join("");
+    .map(({c, l}) => { const v = X.vars[c], d = v.distancia ? dist(c) : null; return `<li>${esc(v.etiqueta)}${d !== null ? ` (a ${minutos(d)} min a pie; a más de ${km(cero(v, X.M.est[c]))} ya no da puntos)` : ""}, que le quita <span class="r">${fmt(l, 1)}</span> puntos</li>`; }).join("");
   return `<div class="pila" role="img" aria-label="Puntos por componente sobre 100">${pila}</div>
-<p class="nota" style="margin-top:0">La barra son los 100 puntos posibles: cada color es lo que aporta un aspecto y el gris claro, lo que le falta.</p>
+<p class="nota" style="margin-top:0">La barra representa los 100 puntos posibles; cada color es lo que aporta un aspecto, y el gris claro, lo que le falta.</p>
 ${comps}<div class="pierde"><b>Dónde pierde más puntos</b><ol>${pierde}</ol></div>`;
 }
 function filas(tr, nota) {
@@ -809,7 +809,7 @@ function bloqueArriendo(i) {
   const e = E(), v = e.arriendo_2026 && e.arriendo_2026[i], T = e.tipologias;
   if (!T || v == null) return "";
   const ok = Object.keys(T).filter(t => e.arriendo[t][i]), letras = ok.map(t => t.toUpperCase());
-  const frase = !ok.length ? "<b>No alcanza con ninguna</b> de las cuatro ayudas: el arriendo aquí supera incluso la más alta."
+  const frase = !ok.length ? "<b>No alcanza con ninguna</b> de las cuatro ayudas, porque el arriendo aquí supera incluso la más alta."
     : ok.length === 4 ? "<b>Alcanza con cualquiera</b> de las cuatro ayudas."
     : `<b>Alcanza solo con ${ok.length === 1 ? "la ayuda " + letras[0] : "las ayudas " + letras.slice(0, -1).join(", ") + " y " + letras.at(-1)}</b>; con las demás no alcanza.`;
   return `<div class="arr"><h4>¿Alcanza la ayuda de arriendo?</h4>
@@ -844,8 +844,8 @@ function vistaPunto() {
   if (p) {
     const dif = p.ilsis100 - M.ilsis[i0];
     cuerpo = `${tarjeta(p, dist, p.ilsis100, p.orden, p.decil)}
-<p class="sub">Frente a <b>${esc(s0.n)}</b> (${fmt(M.ilsis[i0], 1)}, puesto ${fmt(e.orden[i0])}): <b>${dif > .05 ? "▲ " : dif < -.05 ? "▼ " : "= "}${firmado(dif)} puntos</b>.</p>`;
-  } else cuerpo = `<p class="sub">El punto cae fuera de los sectores que mide el índice: no hay seguridad ni las demás variables del sector para estimar un puntaje. Los trayectos a pie sí se calculan.</p>`;
+<p class="sub">Frente a <b>${esc(s0.n)}</b> (${fmt(M.ilsis[i0], 1)}, puesto ${fmt(e.orden[i0])}), la diferencia es de <b>${dif > .05 ? "▲ " : dif < -.05 ? "▼ " : "= "}${firmado(dif)} puntos</b>.</p>`;
+  } else cuerpo = `<p class="sub">El punto cae fuera de los sectores que mide el índice, así que no hay datos de seguridad ni de las demás variables del sector para estimar un puntaje; los trayectos a pie sí se calculan.</p>`;
   const antes = t => ` · desde ${esc(s0.n)}: ${minutos(D.caminando[t.clave][i0])} min`;
   $("v-sector").innerHTML = `<p class="kick">Punto de prueba · toque otro lugar del mapa para moverlo</p><h2>¿Y si fuera aquí?</h2><p class="meta">${lugar}</p>${cuerpo}
 <div class="acc">${p ? `<button class="btn prim" id="comparar-punto" ${st.cand.length >= 4 ? "disabled" : ""}>${st.cand.length >= 4 ? "Comparar está lleno (4)" : "+ Agregar a Comparar"}</button>` : ""}<button class="btn" id="volver">Volver a ${esc(s0.n)}</button></div>

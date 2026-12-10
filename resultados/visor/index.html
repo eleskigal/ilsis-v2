@@ -169,8 +169,8 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
   <div class="tarjeta">
     <span class="num-paso">1</span>
     <h2>Bogotá, partida en <span id="n-sec">1.109</span> pedazos</h2>
-    <p>El índice no califica barrios ni direcciones sueltas, sino <b>sectores catastrales</b>: los pedazos en que el Distrito divide la ciudad para su catastro. Son los que ve en el mapa.</p>
-    <p>A cada uno le hace la misma pregunta: <b>si abriéramos aquí un servicio, ¿qué tan bien serviría a la población víctima?</b></p>
+    <p>El índice no califica barrios ni direcciones sueltas, sino <b>sectores catastrales</b>, que son los pedazos en que el Distrito divide la ciudad para su catastro y los que ve en el mapa.</p>
+    <p>A cada uno le hace la misma pregunta, <b>si abriéramos aquí un servicio, ¿qué tan bien serviría a la población víctima?</b></p>
     <p class="nota">Se usa un punto dentro de cada sector para medir desde ahí. En 23 sectores con forma alargada o de L, el centro geométrico caía por fuera, y se reemplazó por un punto que sí queda adentro.</p>
   </div>
 </section>
@@ -179,8 +179,8 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
   <div class="tarjeta">
     <span class="num-paso">2</span>
     <h2>Se mide caminando, no volando</h2>
-    <p>Una persona no llega a un servicio en línea recta: va por las calles, rodea manzanas y cruza donde se puede. Por eso las distancias se miden <b>a pie, por la malla vial de Bogotá</b>.</p>
-    <svg class="esquema" viewBox="0 0 320 150" role="img" aria-label="Esquema: la línea recta atraviesa manzanas; el recorrido a pie las rodea">
+    <p>Una persona no llega a un servicio en línea recta, sino que va por las calles, rodea manzanas y cruza donde se puede; por eso las distancias se miden <b>a pie, por la malla vial de Bogotá</b>.</p>
+    <svg class="esquema" viewBox="0 0 320 150" role="img" aria-label="Esquema en el que la línea recta atraviesa manzanas y el recorrido a pie las rodea">
       <rect x="40" y="20" width="70" height="45"/><rect x="125" y="20" width="70" height="45"/><rect x="210" y="20" width="70" height="45"/>
       <rect x="40" y="82" width="70" height="45"/><rect x="125" y="82" width="70" height="45"/><rect x="210" y="82" width="70" height="45"/>
       <line class="recta" x1="30" y1="138" x2="290" y2="12"/>
@@ -188,16 +188,16 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
       <circle cx="30" cy="138" r="5" fill="var(--ink)"/><circle cx="290" cy="11" r="5" fill="#E4032E"/>
       <text x="38" y="146">sector</text><text x="244" y="148">- - línea recta</text><text x="200" y="6">servicio</text>
     </svg>
-    <p>Para que el cálculo no tome atajos imposibles, antes se arreglaron los errores de dibujo del mapa de calles: se unieron 460 calles que casi se tocaban, 110 cruces sin unir y 398 puntos repetidos. La red se armó a partir de 136.957 tramos de calle.</p>
+    <p>Para que el cálculo no tome atajos imposibles, antes se arreglaron los errores de dibujo del mapa de calles, para lo cual se unieron 460 calles que casi se tocaban, 110 cruces sin unir y 398 puntos repetidos. La red se armó a partir de 136.957 tramos de calle.</p>
     <div class="algo">
       <p class="kick">Cómo se calcula</p>
       <ol>
-        <li><b>La ciudad como red.</b> Cada esquina es un punto y cada tramo de calle una línea con su largo en metros. Matemáticamente es un <b>grafo</b> no dirigido: se puede caminar en ambos sentidos.</li>
+        <li><b>La ciudad como red.</b> Cada esquina es un punto y cada tramo de calle una línea con su largo en metros. En matemáticas eso se llama un <b>grafo</b> no dirigido, porque se puede caminar en ambos sentidos.</li>
         <li><b>Salir a la calle.</b> Desde el punto del sector se buscan hasta 8 esquinas cercanas (a no más de 50 m de la más próxima) con un <b>árbol k-d</b>, una forma rápida de hallar vecinos en un mapa.</li>
-        <li><b>El camino más corto.</b> Con el <b>algoritmo de Dijkstra</b> se busca, entre todos los caminos posibles por la red, el más corto hasta el servicio más cercano. Un truco lo hace en una sola pasada por servicio: un punto ficticio unido a todos los destinos, desde el que se corre Dijkstra hacia toda la ciudad.</li>
+        <li><b>El camino más corto.</b> Con el <b>algoritmo de Dijkstra</b> se busca, entre todos los caminos posibles por la red, el más corto hasta el servicio más cercano. Un truco permite hacerlo en una sola pasada por servicio, pues se crea un punto ficticio unido a todos los destinos y desde él se corre Dijkstra hacia toda la ciudad.</li>
         <li><b>Distancia final</b> = del sector a la esquina + recorrido por la red + de la última esquina al servicio. Nunca puede ser menor que la línea recta.</li>
       </ol>
-      <p class="nota">Implementación: <code>scipy.sparse.csgraph.dijkstra</code> y <code>scipy.spatial.cKDTree</code> (Python), con la malla vial integral de Bogotá 2024.</p>
+      <p class="nota">Se implementó en Python con <code>scipy.sparse.csgraph.dijkstra</code> y <code>scipy.spatial.cKDTree</code>, sobre la malla vial integral de Bogotá 2024.</p>
     </div>
     <p class="nota">Esquema ilustrativo, no es un recorrido real. Los minutos suponen un paso de 4,8 km por hora, unos 80 metros por minuto; son una referencia, no una medición.</p>
   </div>
@@ -217,11 +217,11 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
     <span class="num-paso">4</span>
     <h2>De minutos a puntos</h2>
     <p>Para poder sumar cosas distintas, cada distancia se vuelve una nota de 0 a 100. El sector más cercano de la ciudad saca 100 y la nota baja en línea recta a medida que la distancia crece.</p>
-    <p>Hay un límite: a partir de cierta distancia la nota ya es 0. Ese límite es la distancia que <b>solo supera 1 de cada 10 sectores</b>, los más lejanos. Así, unos pocos casos extremos no aplastan las diferencias entre los demás.</p>
+    <p>Hay un límite, porque a partir de cierta distancia la nota ya es 0. Ese límite es la distancia que <b>solo supera 1 de cada 10 sectores</b>, los más lejanos. Así, unos pocos casos extremos no aplastan las diferencias entre los demás.</p>
     <svg class="curva" id="curva" viewBox="0 0 320 150" role="img" aria-label="Nota según minutos a pie hasta el colegio público más cercano"></svg>
     <label for="desliza" class="lectura">A <b id="l-min">10</b> min a pie, la nota es <b id="l-pts">44</b></label>
     <input type="range" id="desliza" min="0" max="30" step="1" value="10" aria-label="Minutos a pie">
-    <p class="nota">Ejemplo con colegios públicos en inmediatez. Mueva la barra para ver la nota. Algunas variables usan otro límite (la distancia que supera 1 de cada 4 sectores); las de población funcionan al revés: más es mejor.</p>
+    <p class="nota">Ejemplo con colegios públicos en inmediatez. Mueva la barra para ver la nota. Algunas variables usan otro límite (la distancia que supera 1 de cada 4 sectores); y las de población funcionan al revés, porque en ellas más es mejor.</p>
   </div>
 </section>
 
@@ -229,28 +229,28 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
   <div class="tarjeta">
     <span class="num-paso">5</span>
     <p class="kick">Componente 1 de 3</p>
-    <h2>Eficiencia: ¿está bien conectado?</h2>
-    <p>Las notas se agrupan en tres componentes. El primero es la <b>eficiencia</b>: qué tan fácil es llegar al lugar y cuánta actividad hay alrededor.</p>
+    <h2>Eficiencia, o si el lugar está bien conectado</h2>
+    <p>Las notas se agrupan en tres componentes. El primero es la <b>eficiencia</b>, que mide qué tan fácil es llegar al lugar y cuánta actividad hay alrededor.</p>
     <ul class="chips"><li class="alta">Vía principal cerca</li><li class="alta">Zonas productivas cerca</li><li class="alta">Variedad socioeconómica</li></ul>
-    <p class="nota" style="margin-top:16px">El mapa ya muestra este aspecto: más oscuro, mejor nota.</p>
+    <p class="nota" style="margin-top:16px">El mapa ya muestra este aspecto; entre más intenso el color, mejor la nota.</p>
   </div>
 </section>
 
 <section class="paso" data-e="equi">
   <div class="tarjeta">
     <p class="kick">Componente 2 de 3</p>
-    <h2>Equidad: ¿tiene cerca lo que se necesita?</h2>
-    <p>El segundo componente es la <b>equidad</b>: que la población víctima tenga cerca, a pie, los servicios que necesita. En inmediatez se miran <span id="n-serv">18</span> servicios: colegios, jardines, centros de salud públicos, comisarías, comedores, centros de la Secretaría de Integración Social, SuperCADE, entre otros.</p>
+    <h2>Equidad, o si tiene cerca lo que se necesita</h2>
+    <p>El segundo componente es la <b>equidad</b>, que busca que la población víctima tenga cerca, a pie, los servicios que necesita. En inmediatez se miran <span id="n-serv">18</span> servicios, entre ellos colegios, jardines, centros de salud públicos, comisarías, comedores, centros de la Secretaría de Integración Social, y SuperCADE.</p>
     <ul class="chips" id="chips-serv"></ul>
-    <p class="nota" style="margin-top:16px">En negrilla, los de prioridad alta, que cuentan el doble que los de prioridad media. En integración local la equidad cambia: mide cuánta población que necesita el servicio vive en el sector.</p>
+    <p class="nota" style="margin-top:16px">En negrilla, los de prioridad alta, que cuentan el doble que los de prioridad media. En integración local la equidad cambia, porque mide cuánta población que necesita el servicio vive en el sector.</p>
   </div>
 </section>
 
 <section class="paso" data-e="seg">
   <div class="tarjeta">
     <p class="kick">Componente 3 de 3</p>
-    <h2>Seguridad: ¿es un entorno seguro?</h2>
-    <p>El tercer componente es la <b>seguridad</b>: qué tan bajos son los delitos registrados en el sector frente al resto de la ciudad. Se promedian seis tasas, todas con el mismo peso:</p>
+    <h2>Seguridad, o si el entorno es seguro</h2>
+    <p>El tercer componente es la <b>seguridad</b>, que mide qué tan bajos son los delitos registrados en el sector frente al resto de la ciudad. Para calcularla se promedian, con el mismo peso, las seis tasas que siguen.</p>
     <ul class="chips"><li>Homicidios</li><li>Hurto</li><li>Lesiones personales</li><li>Riñas</li><li>Pandillas</li><li>Narcóticos</li></ul>
   </div>
 </section>
@@ -303,9 +303,9 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
   <div class="tarjeta">
     <span class="num-paso">9</span>
     <h2>Ordenar y agrupar</h2>
-    <p>Con la nota de los 1.109 sectores se hace una fila, de la mejor a la peor: ese es el <b>puesto</b>. Luego la fila se parte en <b>10 grupos iguales</b> de 110 u 111 sectores. El grupo 1 reúne a los mejores lugares; es el rojo más intenso del mapa.</p>
+    <p>Con la nota de los 1.109 sectores se hace una fila, de la mejor a la peor, y el lugar en esa fila es el <b>puesto</b>. Luego la fila se parte en <b>10 grupos iguales</b> de 110 u 111 sectores. El grupo 1 reúne a los mejores lugares; es el rojo más intenso del mapa.</p>
     <p>Así se lee de un vistazo dónde conviene ubicar un servicio, sin quedarse en diferencias de décimas.</p>
-    <p class="nota">Conviene mirar cada grupo junto con el de al lado: un sector en el límite entre dos grupos puede pasar al otro con pequeños cambios de pesos o datos.</p>
+    <p class="nota">Conviene mirar cada grupo junto con el de al lado, porque un sector en el límite entre dos grupos puede pasar al otro con pequeños cambios de pesos o datos.</p>
   </div>
 </section>
 
@@ -313,7 +313,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
   <div class="tarjeta">
     <span class="num-paso">10</span>
     <h2>Qué cambia y cómo se revisó</h2>
-    <p>El V2 conserva las variables, los pesos y las reglas del índice que publicó la Consejería (el V1). Solo cambia una cosa: <b>el V1 medía en línea recta y el V2 mide caminando por las calles</b>. Con ese cambio, estos sectores pasaron a otro grupo:</p>
+    <p>El V2 conserva las variables, los pesos y las reglas del índice que publicó la Consejería (el V1). Solo cambia una cosa, pues <b>el V1 medía en línea recta y el V2 mide caminando por las calles</b>. Con ese cambio, esta es la proporción de sectores que pasó a otro grupo.</p>
     <div class="mosaico"><div><b>43%</b><span>en inmediatez (481)</span></div><div><b>45%</b><span>en emergencia (499)</span></div><div><b>15%</b><span>en integración local (165)</span></div></div>
     <p style="margin-top:16px">El cálculo pasa 169 controles automáticos, con 167 superados, 2 avisos conocidos y ningún fallo. Además se recalculó por separado, sin usar el mismo código, y dio igual en todos los sectores.</p>
   </div>
@@ -323,10 +323,10 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
   <div class="tarjeta">
     <h2>Lo que el índice no dice</h2>
     <ul class="limites">
-      <li>No sabe de pendientes ni de dónde se puede cruzar a pie una autopista: trata todas las vías como caminables.</li>
+      <li>No sabe de pendientes ni de dónde se puede cruzar a pie una autopista, así que trata todas las vías como caminables.</li>
       <li>Los minutos son una referencia a paso medio, no lo que tarda cada persona.</li>
       <li>Hereda las variables del V1 con sus limitaciones; cambiarlas cambiaría el índice y es una decisión aparte.</li>
-      <li>Ordena lugares, no decide solo: la ubicación final también depende de costos, predios disponibles y lo que diga la comunidad.</li>
+      <li>Ordena lugares, pero no decide solo, porque la ubicación final también depende de costos, predios disponibles y lo que diga la comunidad.</li>
       <li>Es un dato preliminar de 2026.</li>
     </ul>
   </div>
@@ -337,7 +337,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
     <p class="kick">Instrucciones</p>
     <h2>Cómo usar el mapa</h2>
     <ol class="uso">
-      <li><span>1</span><div><b>Elija el momento de la atención</b>Arriba: inmediatez, emergencia o integración local. Los colores del mapa cambian con cada uno.</div></li>
+      <li><span>1</span><div><b>Elija el momento de la atención</b>En la parte de arriba están inmediatez, emergencia e integración local, y los colores del mapa cambian con cada uno.</div></li>
       <li><span>2</span><div><b>Toque un sector o búsquelo por nombre</b>Verá su nota de 0 a 100, qué tan buen lugar es, qué le resta y cómo se arma su puntaje en eficiencia, equidad y seguridad.</div></li>
       <li><span>3</span><div><b>Filtre tocando los colores de la leyenda</b>Por ejemplo, el grupo 1 deja solo los mejores lugares. El botón de capas muestra u oculta calles, localidades y nombres de avenidas.</div></li>
       <li><span>4</span><div><b>Compare y explore</b>«Mejores» y «Top 20» ordenan los sectores; «Probar otro lugar» calcula la nota en cualquier punto del mapa; «Comparar» pone hasta cuatro opciones lado a lado.</div></li>
@@ -427,7 +427,7 @@ function curva(minutos) {
   $("curva").innerHTML = `<line class="eje" x1="34" y1="128" x2="310" y2="128"/><line class="eje" x1="34" y1="18" x2="34" y2="128"/>
 ${[0, 50, 100].map(v => `<text x="28" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join("")}
 ${[0, 10, 20, 30].map(m => `<text x="${X(m)}" y="144" text-anchor="middle">${m} min</text>`).join("")}
-<line x1="${X(mp)}" y1="18" x2="${X(mp)}" y2="128" stroke="#B9AFA4" stroke-dasharray="3 3"/><text x="${X(mp) + 4}" y="26">límite: ${nf(mp, 0)} min</text>
+<line x1="${X(mp)}" y1="18" x2="${X(mp)}" y2="128" stroke="#B9AFA4" stroke-dasharray="3 3"/><text x="${X(mp) + 4}" y="26">límite de ${nf(mp, 0)} min</text>
 <polyline class="ln" points="${X(m0)},${Y(100)} ${X(mp)},${Y(0)} ${X(30)},${Y(0)}"/>
 <circle cx="${X(minutos)}" cy="${Y(pts)}" r="6" fill="#2C2A25" stroke="#fff" stroke-width="2"/>`;
   $("l-min").textContent = nf(minutos); $("l-pts").textContent = nf(Math.round(pts));
@@ -448,7 +448,7 @@ function pesos(k) {
   const nomEq = "Equidad";
   $("pila-pesos").innerHTML = t.map(x => `<i class="${COL[x.c]}" style="width:${x.p}%">${nf(x.p)}%</i>`).join("");
   $("ley-pesos").innerHTML = t.map(x => `<li><i class="${COL[x.c]}"></i><span>${x.c === "equidad" ? nomEq : NOM[x.c]}</span><b>${nf(x.p)}%</b></li>`).join("");
-  $("nota-pesos").textContent = k === "integracion" ? "En integración local la seguridad no desaparece: entra dentro de la eficiencia, junto con los servicios cercanos. La equidad mide cuánta población víctima, en Sisbén A y B o en subsistencia vive en el sector." : k === "inmediatez" ? "Inmediatez: los primeros días, cuando la persona acaba de llegar o de declarar." : "Emergencia: los meses siguientes, con el hogar ya inscrito como víctima.";
+  $("nota-pesos").textContent = k === "integracion" ? "En integración local la seguridad no desaparece, sino que entra dentro de la eficiencia junto con los servicios cercanos; la equidad, por su parte, mide cuántas víctimas, personas en los grupos A y B del Sisbén y personas que no superan la subsistencia viven en el sector." : k === "inmediatez" ? "La inmediatez corresponde a los primeros días, cuando la persona acaba de llegar o de declarar." : "La emergencia corresponde a los meses siguientes, con el hogar ya inscrito como víctima.";
   document.querySelectorAll("#seg-pesos button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
   if (actual === "pesos") pintarMapa("pesos");
 }
@@ -475,8 +475,8 @@ function receta(k) {
     total += T.max;
     const vs = Object.entries(T.vars).sort((a, b) => b[1] - a[1]);
     let sub = "";
-    if (T.subs.includes("servicios") || T.c === "equidad" && P.equidad.terminos.some(([t]) => t === "servicios")) { const S = P.servicios; sub = `<p class="rec-sub">Servicios: cada uno suma su nota por su prioridad (alta = 1, media = 0,5) y el total se divide entre los ${S.terminos.length} servicios. Por eso, aunque un sector tenga todos los servicios al lado, esta parte llega como máximo a ${nf(100 * S.terminos.reduce((a, [, w]) => a + w, 0) / S.divisor, 1)} de 100.</p>`; }
-    if (T.subs.includes("seguridad")) sub += `<p class="rec-sub">Incluye la seguridad: el promedio de las seis tasas de delitos.</p>`;
+    if (T.subs.includes("servicios") || T.c === "equidad" && P.equidad.terminos.some(([t]) => t === "servicios")) { const S = P.servicios; sub = `<p class="rec-sub">En servicios, cada uno aporta su nota multiplicada por su prioridad (alta = 1, media = 0,5) y el total se divide entre los ${S.terminos.length} servicios; por eso, aunque un sector tenga todos los servicios al lado, esta parte llega como máximo a ${nf(100 * S.terminos.reduce((a, [, w]) => a + w, 0) / S.divisor, 1)} de 100.</p>`; }
+    if (T.subs.includes("seguridad")) sub += `<p class="rec-sub">Incluye la seguridad, que es el promedio de las seis tasas de delitos.</p>`;
     if (T.c === "seguridad") sub = `<p class="rec-sub">Promedio simple de seis tasas de delitos registrados; todas pesan igual.</p>`;
     html += `<div class="rec-c"><button data-v="@${T.c}" aria-pressed="${recSel === "@" + T.c}"><span><i class="p c${j + 1}"></i>${nomComp(T.c)} · ${nf(100 * T.w)}% del índice</span><span class="rec-b"><i class="c${j + 1}" style="width:${100 * T.max / Math.max(...top.map(x => x.w))}%"></i></span><span class="rec-n">${nf(100 * T.max, 1)}</span></button>${sub}${vs.map(([c, w]) => fila(c, w)).join("")}</div>`;
   }
@@ -509,7 +509,7 @@ function ejemplo(lleno) {
   const il = M.ponderacion.find(p => p.nombre === "ilsis").terminos;
   const t = il.map(([c, w]) => ({c, w, v: M.componentes[c][iEj], a: w * M.componentes[c][iEj]}));
   $("pila-ej").innerHTML = t.map(x => `<i class="${COL[x.c]}" style="width:${lleno ? x.a : 0}%">${nf(x.a, 1)}</i>`).join("");
-  $("ley-ej").innerHTML = t.map(x => `<li><i class="${COL[x.c]}"></i><span>${NOM[x.c]}: saca ${nf(x.v, 1)} × ${nf(100 * x.w)}%</span><b>${nf(x.a, 1)}</b></li>`).join("");
+  $("ley-ej").innerHTML = t.map(x => `<li><i class="${COL[x.c]}"></i><span>${NOM[x.c]} saca ${nf(x.v, 1)} y pesa ${nf(100 * x.w)}%</span><b>${nf(x.a, 1)}</b></li>`).join("");
   $("ej-tot").textContent = nf(EI.ilsis[iEj], 1);
 }
 ejemplo(false);
