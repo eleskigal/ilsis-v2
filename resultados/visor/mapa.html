@@ -455,7 +455,13 @@ function puntaje(k, dist, i) {
   const x = val.ilsis * 100, orden = 1 + M.ilsis.filter(s => s > x).length, n = M.ilsis.length;
   return {...val, ilsis100: x, orden, decil: Math.floor((orden * 10 + n - 1) / n)};
 }
-const deSector = (k, i) => puntaje(k, c => D.caminando[c][i], i);
+// en un sector se muestran los componentes oficiales; el recálculo en el navegador usa distancias redondeadas al metro
+const deSector = (k, i) => {
+  const p = puntaje(k, c => D.caminando[c][i], i); if (!p) return p;
+  const {M} = MOD[k], e = D.etapas[k];
+  for (const c of Object.keys(M.componentes)) p[c] = M.componentes[c][i] / 100;
+  return Object.assign(p, {ilsis: M.ilsis[i] / 100, ilsis100: M.ilsis[i], orden: e.orden[i], decil: e.decil[i]});
+};
 
 /* ---------- mapa base ---------- */
 const svg = $("svg"), arriba = $("arriba"), gS = $("g-sec"), gL = $("g-loc");

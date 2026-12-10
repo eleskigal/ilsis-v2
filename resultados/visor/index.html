@@ -60,6 +60,27 @@ b,strong{font-weight:600;font-family:Montserrat,Arial,sans-serif;font-size:.95em
 .bajar i{width:22px;height:34px;border:1.5px solid var(--lab);border-radius:12px;position:relative}
 .bajar i::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--lab);animation:baja 1.6s infinite}
 @keyframes baja{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(9px)}}
+.tarjeta.ancha{width:min(540px,92vw)}
+.rec-c{margin:14px 0 0;border-top:1px solid var(--borde);padding-top:12px}
+.rec-c>button,.rec-v{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr 96px 58px;gap:10px;align-items:center;width:100%;cursor:pointer;border-radius:10px;padding:5px 8px}
+.rec-c>button{font:500 15px Montserrat,sans-serif;color:var(--ink)}
+.rec-c>button i.p{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px}
+.rec-v{font:400 13px/1.35 Montserrat,sans-serif;color:var(--t2);padding-left:26px}
+.rec-v small{display:block;font:400 11px Oswald,"Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--lab)}
+.rec-c>button:hover,.rec-v:hover,.rec-c>button:focus-visible,.rec-v:focus-visible{background:var(--chip)}
+.rec-c>button[aria-pressed=true],.rec-v[aria-pressed=true]{background:var(--chip);box-shadow:inset 0 0 0 1px var(--borde)}
+.rec-b{height:8px;border-radius:4px;background:rgba(127,120,110,.16);overflow:hidden}.rec-b i{display:block;height:100%;border-radius:4px;background:var(--c1)}
+.rec-n{text-align:right;font:500 13px Montserrat,sans-serif;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.rec-sub{font:400 12px/1.4 Montserrat,sans-serif;color:var(--lab);margin:4px 0 2px 26px}
+.rec-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--borde);font:400 14px Montserrat,sans-serif;color:var(--t2)}
+.rec-tot b{font:300 30px Montserrat,sans-serif;color:var(--ink)}
+.formulas{margin-top:14px;font:400 13px/1.55 Montserrat,sans-serif;color:var(--t2)}
+.formulas summary{cursor:pointer;font-weight:500;color:var(--ink);padding:6px 0}
+.formulas .f{margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--chip);border:1px solid var(--borde)}
+.formulas .f b{color:var(--ink);font-weight:500}
+.reglas{margin:6px 0 0;padding-left:18px}
+.algo{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--chip);border:1px solid var(--borde)}.algo ol{margin:4px 0 0;padding-left:18px;font:400 14px/1.5 Montserrat,sans-serif;color:var(--t2)}.algo li{margin:7px 0}.algo li b{color:var(--ink);font-weight:500}.algo code{font:400 12px ui-monospace,Consolas,monospace}
+@media (max-width:600px){.rec-c>button,.rec-v{grid-template-columns:1fr 56px 40px;gap:8px;padding:4px 4px}.rec-v{padding-left:14px;font-size:12.5px}.rec-sub{margin-left:14px}}.reglas li{margin:6px 0}
 .num-paso{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:15px;background:var(--ink);color:#fff;font:500 13px Montserrat,sans-serif;margin-bottom:14px}
 .tres{display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
 .tres li{display:grid;grid-template-columns:12px 1fr;gap:10px;align-items:start;font-size:15px;line-height:1.5}
@@ -140,7 +161,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
     <p class="kick">Diseño metodológico, contado en sencillo</p>
     <h1>¿Cómo sabe el índice qué lugar es mejor?</h1>
     <p class="entra">El ILSIS V2 le pone una nota de 0 a 100 a cada pedazo de Bogotá para decidir dónde conviene abrir un servicio para víctimas del conflicto. Aquí verá, paso a paso, cómo se calcula esa nota.</p>
-    <span class="bajar"><i></i>Baje para empezar · 9 pasos y cómo usar el mapa</span>
+    <span class="bajar"><i></i>Baje para empezar · 10 pasos y cómo usar el mapa</span>
   </div>
 </section>
 
@@ -167,7 +188,17 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
       <circle cx="30" cy="138" r="5" fill="var(--ink)"/><circle cx="290" cy="11" r="5" fill="#E4032E"/>
       <text x="38" y="146">sector</text><text x="244" y="148">- - línea recta</text><text x="200" y="6">servicio</text>
     </svg>
-    <p>Para que el cálculo no tome atajos imposibles, antes se arreglaron los errores de dibujo del mapa de calles: se unieron 460 calles que casi se tocaban, 110 cruces sin unir y 398 puntos repetidos. La red final tiene 136.957 tramos de calle.</p>
+    <p>Para que el cálculo no tome atajos imposibles, antes se arreglaron los errores de dibujo del mapa de calles: se unieron 460 calles que casi se tocaban, 110 cruces sin unir y 398 puntos repetidos. La red se armó a partir de 136.957 tramos de calle.</p>
+    <div class="algo">
+      <p class="kick">Cómo se calcula</p>
+      <ol>
+        <li><b>La ciudad como red.</b> Cada esquina es un punto y cada tramo de calle una línea con su largo en metros. Matemáticamente es un <b>grafo</b> no dirigido: se puede caminar en ambos sentidos.</li>
+        <li><b>Salir a la calle.</b> Desde el punto del sector se buscan hasta 8 esquinas cercanas (a no más de 50 m de la más próxima) con un <b>árbol k-d</b>, una forma rápida de hallar vecinos en un mapa.</li>
+        <li><b>El camino más corto.</b> Con el <b>algoritmo de Dijkstra</b> se busca, entre todos los caminos posibles por la red, el más corto hasta el servicio más cercano. Un truco lo hace en una sola pasada por servicio: un punto ficticio unido a todos los destinos, desde el que se corre Dijkstra hacia toda la ciudad.</li>
+        <li><b>Distancia final</b> = del sector a la esquina + recorrido por la red + de la última esquina al servicio. Nunca puede ser menor que la línea recta.</li>
+      </ol>
+      <p class="nota">Implementación: <code>scipy.sparse.csgraph.dijkstra</code> y <code>scipy.spatial.cKDTree</code> (Python), con la malla vial integral de Bogotá 2024.</p>
+    </div>
     <p class="nota">Esquema ilustrativo, no es un recorrido real. Los minutos suponen un paso de 4,8 km por hora, unos 80 metros por minuto; son una referencia, no una medición.</p>
   </div>
 </section>
@@ -188,7 +219,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
     <p>Para poder sumar cosas distintas, cada distancia se vuelve una nota de 0 a 100. El sector más cercano de la ciudad saca 100 y la nota baja en línea recta a medida que la distancia crece.</p>
     <p>Hay un límite: a partir de cierta distancia la nota ya es 0. Ese límite es la distancia que <b>solo supera 1 de cada 10 sectores</b>, los más lejanos. Así, unos pocos casos extremos no aplastan las diferencias entre los demás.</p>
     <svg class="curva" id="curva" viewBox="0 0 320 150" role="img" aria-label="Nota según minutos a pie hasta el colegio público más cercano"></svg>
-    <label for="desliza" class="lectura">A <b id="l-min">10</b> min a pie, la nota es <b id="l-pts">46</b></label>
+    <label for="desliza" class="lectura">A <b id="l-min">10</b> min a pie, la nota es <b id="l-pts">44</b></label>
     <input type="range" id="desliza" min="0" max="30" step="1" value="10" aria-label="Minutos a pie">
     <p class="nota">Ejemplo con colegios públicos en inmediatez. Mueva la barra para ver la nota. Algunas variables usan otro límite (la distancia que supera 1 de cada 4 sectores); las de población funcionan al revés: más es mejor.</p>
   </div>
@@ -236,9 +267,29 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
   </div>
 </section>
 
+<section class="paso" data-e="receta">
+  <div class="tarjeta ancha">
+    <span class="num-paso">7</span>
+    <h2>La receta completa</h2>
+    <p>El índice reparte 100 puntos. Aquí está cada ingrediente con los puntos que puede aportar, tal como lo definen las fórmulas de los libros ILSIS de la Consejería. <b>Toque cualquier fila</b> para verla en el mapa.</p>
+    <div class="seg" id="seg-rec" role="group" aria-label="Momento de la atención"><button data-k="inmediatez" aria-pressed="true">Inmediatez</button><button data-k="emergencia" aria-pressed="false">Emergencia</button><button data-k="integracion" aria-pressed="false">Integración local</button></div>
+    <div id="receta"></div>
+    <details class="formulas"><summary>Ver las fórmulas exactas</summary><div id="formulas"></div></details>
+    <details class="formulas"><summary>Cómo se vuelve nota cada variable</summary>
+      <ul class="reglas">
+        <li><b>Límite en 1 de cada 10.</b> Lo mejor de la ciudad saca 100; la nota baja en línea recta y llega a 0 en el valor que solo supera el 10% de los sectores (percentil 90). Se usa en casi todas las distancias y delitos.</li>
+        <li><b>Límite en 1 de cada 4.</b> Igual, pero llega a 0 en el valor que supera el 25% de los sectores (percentil 75).</li>
+        <li><b>Sin límite.</b> Va del peor valor de la ciudad (0) al mejor (100). Se usa en diversidad socioeconómica y en servicios con muy pocos puntos en la ciudad.</li>
+        <li><b>Más es mejor.</b> En las variables de población de integración local la nota sube con la población y llega a 100 en el percentil indicado (50, 75 o 90).</li>
+      </ul>
+      <p class="nota">Los percentiles se recalculan con las distancias caminando del V2, con la misma regla del V1 (la de Stata). Ninguna nota baja de 0 ni pasa de 100.</p>
+    </details>
+  </div>
+</section>
+
 <section class="paso" data-e="ejemplo">
   <div class="tarjeta">
-    <span class="num-paso">7</span>
+    <span class="num-paso">8</span>
     <h2>La suma, con un ejemplo real</h2>
     <p><b id="ej-nom">Las Margaritas</b>, en <span id="ej-loc">Kennedy</span>, para el momento de inmediatez:</p>
     <div class="pila" id="pila-ej"></div>
@@ -250,7 +301,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
 
 <section class="paso" data-e="dec">
   <div class="tarjeta">
-    <span class="num-paso">8</span>
+    <span class="num-paso">9</span>
     <h2>Ordenar y agrupar</h2>
     <p>Con la nota de los 1.109 sectores se hace una fila, de la mejor a la peor: ese es el <b>puesto</b>. Luego la fila se parte en <b>10 grupos iguales</b> de 110 u 111 sectores. El grupo 1 reúne a los mejores lugares; es el rojo más intenso del mapa.</p>
     <p>Así se lee de un vistazo dónde conviene ubicar un servicio, sin quedarse en diferencias de décimas.</p>
@@ -260,7 +311,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
 
 <section class="paso" data-e="dec">
   <div class="tarjeta">
-    <span class="num-paso">9</span>
+    <span class="num-paso">10</span>
     <h2>Qué cambia y cómo se revisó</h2>
     <p>El V2 conserva las variables, los pesos y las reglas del índice que publicó la Consejería (el V1). Solo cambia una cosa: <b>el V1 medía en línea recta y el V2 mide caminando por las calles</b>. Con ese cambio, estos sectores pasaron a otro grupo:</p>
     <div class="mosaico"><div><b>43%</b><span>en inmediatez (481)</span></div><div><b>45%</b><span>en emergencia (499)</span></div><div><b>15%</b><span>en integración local (165)</span></div></div>
@@ -354,10 +405,11 @@ function pintarMapa(e) {
   else if (e === "equi") f = i => porDec(M.componentes.equidad[i]);
   else if (e === "seg") f = i => porDec(M.componentes.seguridad[i]);
   else if (e === "pesos") f = i => DEC[D.etapas[etapaPesos].decil[i] - 1];
+  else if (e === "receta") f = i => porDec(valorReceta(i));
   else { f = i => DEC[EI.decil[i] - 1]; if (e === "ejemplo") op = i => i === iEj ? 1 : .22; }
   paths.forEach((p, i) => { p.setAttribute("fill", f(i)); p.style.opacity = op(i); });
-  const ley = LEY[e]; $("ley").hidden = !ley; if (ley) $("ley").innerHTML = ley;
-  $("pie").textContent = e === "pesos" ? `Grupo (decil) del ILSIS V2 en ${D.etapas[etapaPesos].nombre.toLowerCase()}. Fuente: ILSIS V2, dato preliminar 2026.` : PIE[e] || "";
+  const ley = e === "receta" ? `<b>${etiquetaReceta()}, de 0 a 100</b>${escala(DEC, "100", "0")}` : LEY[e]; $("ley").hidden = !ley; if (ley) $("ley").innerHTML = ley;
+  $("pie").textContent = e === "receta" ? `${etiquetaReceta()} en ${D.etapas[recK].nombre.toLowerCase()}, nota de 0 a 100. Fuente: ILSIS V2, dato preliminar 2026.` : e === "pesos" ? `Grupo (decil) del ILSIS V2 en ${D.etapas[etapaPesos].nombre.toLowerCase()}. Fuente: ILSIS V2, dato preliminar 2026.` : PIE[e] || "";
   $("g-x").innerHTML = e === "ejemplo" ? `<circle cx="${sEj.x}" cy="${sEj.y}" r="70" fill="none" stroke="#2C2A25" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${sEj.x}" cy="${sEj.y}" r="14" fill="#2C2A25"/>` : "";
   irA(e === "ejemplo" ? [sEj.x - 520, sEj.y - 900, 1040, 1800] : [0, 0, W, H]);
 }
@@ -402,6 +454,53 @@ function pesos(k) {
 }
 $("seg-pesos").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pesos(b.dataset.k); });
 
+// receta completa
+const REGLA = {inv_p90: "límite en 1 de cada 10", inv_p75: "límite en 1 de cada 4", inv_max: "sin límite", dir_p50: "más es mejor · tope en la mitad", dir_p75: "más es mejor · tope en el 25% con más", dir_p90: "más es mejor · tope en el 10% con más"};
+const notaVar = (x, n, e) => { let z; if (n === "inv_max") z = (x - e.MAX) / (e.MIN - e.MAX); else { const r = e["P" + n.slice(-2)]; z = n.startsWith("inv_") ? (x - r) / (e.MIN - r) : (x - e.MIN) / (r - e.MIN); } return Math.min(1, Math.max(0, z)); };
+let recK = "inmediatez", recSel = null;
+function arbol(k) {
+  const Mk = D.etapas[k].modelo, P = Object.fromEntries(Mk.ponderacion.map(c => [c.nombre, c])), V = Object.fromEntries(Mk.variables.map(v => [v.clave, v]));
+  const top = P.ilsis.terminos.map(([c, w]) => ({c, w: w / P.ilsis.divisor, vars: {}, max: 0, subs: []}));
+  const bajar = (nom, w, T) => { const p = P[nom]; if (nom !== T.c) T.subs.push(nom); for (const [t, ww] of p.terminos) { const ef = w * ww / p.divisor; if (t.startsWith("n_")) { const c = t.slice(2); T.vars[c] = (T.vars[c] || 0) + ef; T.max += ef; } else bajar(t, ef, T); } };
+  top.forEach(T => bajar(T.c, T.w, T));
+  return {Mk, P, V, top};
+}
+const nomComp = c => ({eficiencia: "Eficiencia", equidad: "Equidad", seguridad: "Seguridad", servicios: "Servicios"})[c] || c;
+function receta(k) {
+  recK = k; const {Mk, P, V, top} = arbol(k);
+  const mx = Math.max(...top.flatMap(T => Object.values(T.vars)));
+  const fila = (c, w) => `<button class="rec-v" data-v="${c}" aria-pressed="${recSel === c}"><span>${V[c].etiqueta}<small>${V[c].distancia ? "distancia a pie · " : ""}${REGLA[V[c].norma]}</small></span><span class="rec-b"><i style="width:${100 * w / mx}%"></i></span><span class="rec-n">${nf(100 * w, 1)}</span></button>`;
+  let html = "", total = 0;
+  for (const [j, T] of top.entries()) {
+    total += T.max;
+    const vs = Object.entries(T.vars).sort((a, b) => b[1] - a[1]);
+    let sub = "";
+    if (T.subs.includes("servicios") || T.c === "equidad" && P.equidad.terminos.some(([t]) => t === "servicios")) { const S = P.servicios; sub = `<p class="rec-sub">Servicios: cada uno suma su nota por su prioridad (alta = 1, media = 0,5) y el total se divide entre los ${S.terminos.length} servicios. Por eso, aunque un sector tenga todos los servicios al lado, esta parte llega como máximo a ${nf(100 * S.terminos.reduce((a, [, w]) => a + w, 0) / S.divisor, 1)} de 100.</p>`; }
+    if (T.subs.includes("seguridad")) sub += `<p class="rec-sub">Incluye la seguridad: el promedio de las seis tasas de delitos.</p>`;
+    if (T.c === "seguridad") sub = `<p class="rec-sub">Promedio simple de seis tasas de delitos registrados; todas pesan igual.</p>`;
+    html += `<div class="rec-c"><button data-v="@${T.c}" aria-pressed="${recSel === "@" + T.c}"><span><i class="p c${j + 1}"></i>${nomComp(T.c)} · ${nf(100 * T.w)}% del índice</span><span class="rec-b"><i class="c${j + 1}" style="width:${100 * T.max / Math.max(...top.map(x => x.w))}%"></i></span><span class="rec-n">${nf(100 * T.max, 1)}</span></button>${sub}${vs.map(([c, w]) => fila(c, w)).join("")}</div>`;
+  }
+  html += `<div class="rec-tot"><span>Puntaje más alto que permite la fórmula<br><small class="nota">El mejor sector real de ${D.etapas[k].nombre.toLowerCase()} saca ${nf(Math.max(...D.etapas[k].ilsis), 1)}.</small></span><b>${nf(100 * total, 1)}</b></div>`;
+  $("receta").innerHTML = html;
+  const txt = t => t.startsWith("n_") ? V[t.slice(2)].etiqueta : nomComp(t).toLowerCase();
+  const fx = nom => { const p = P[nom]; const suma = p.terminos.map(([t, w]) => (w === 1 ? "" : nf(w, 4).replace(/,?0+$/, "") + " × ") + txt(t)).join(" + "); return `<div class="f"><b>${nom === "ilsis" ? "ILSIS" : nomComp(nom)}</b> = ${p.divisor === 1 ? suma : "(" + suma + ") ÷ " + nf(p.divisor, 4).replace(/,?0+$/, "")}</div>`; };
+  $("formulas").innerHTML = ["ilsis", ...top.map(T => T.c), ...new Set(top.flatMap(T => T.subs))].filter((x, i, a) => P[x] && a.indexOf(x) === i).map(fx).join("") + (k === "integracion" ? `<p class="nota">Los tres pesos de población son 0,1667, como en el libro; suman 1,0002 y no 1. El V2 conserva ese redondeo para no cambiar el índice.</p>` : "") + `<p class="nota">Cada nota va de 0 a 1 y el resultado se multiplica por 100. Fórmulas tomadas de la hoja de cálculo de los libros ILSIS (Consejería de Paz, Víctimas y Reconciliación) y verificadas sector por sector contra los resultados publicados.</p>`;
+  document.querySelectorAll("#seg-rec button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  if (actual === "receta") pintarMapa("receta");
+}
+function valorReceta(i) {
+  const E = D.etapas[recK], Mk = E.modelo;
+  if (!recSel) return Mk.ilsis[i];
+  if (recSel[0] === "@") return Mk.componentes[recSel.slice(1)][i];
+  const v = Mk.variables.find(x => x.clave === recSel), x = v.distancia ? D.caminando[recSel][i] : Mk.insumos[recSel][i];
+  return 100 * notaVar(x, v.norma, Mk.est[recSel]);
+}
+function etiquetaReceta() {
+  if (!recSel) return "ILSIS"; if (recSel[0] === "@") return nomComp(recSel.slice(1));
+  return D.etapas[recK].modelo.variables.find(x => x.clave === recSel).etiqueta;
+}
+$("seg-rec").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { recSel = null; receta(b.dataset.k); } });
+$("receta").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; recSel = recSel === b.dataset.v ? null : b.dataset.v; receta(recK); });
 // ejemplo
 const titulo = t => t.toLowerCase().split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 $("ej-nom").textContent = titulo(sEj.n);
@@ -417,6 +516,7 @@ ejemplo(false);
 
 // escenas al desplazarse
 let actual = null;
+receta("inmediatez");
 const pasosEl = [...document.querySelectorAll(".paso")];
 const io = new IntersectionObserver(ents => ents.forEach(en => {
   if (!en.isIntersecting) return;
