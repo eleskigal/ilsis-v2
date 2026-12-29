@@ -290,7 +290,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
   <div class="tarjeta">
     <span class="num-paso">8</span>
     <h2>La suma, con un ejemplo real</h2>
-    <p><b id="ej-nom">Las Margaritas</b>, en <span id="ej-loc">Kennedy</span>, para el momento de inmediatez:</p>
+    <p>Así se arma la nota de <b id="ej-nom">Las Margaritas</b>, en <span id="ej-loc">Kennedy</span>, para la etapa de inmediatez.</p>
     <div class="pila" id="pila-ej"></div>
     <ul class="pila-ley" id="ley-ej"></ul>
     <div class="suma"><span>Nota final</span><b id="ej-tot">59,8</b></div>
@@ -446,7 +446,7 @@ function pesos(k) {
   const nomEq = "Equidad";
   $("pila-pesos").innerHTML = t.map(x => `<i class="${COL[x.c]}" style="width:${x.p}%">${nf(x.p)}%</i>`).join("");
   $("ley-pesos").innerHTML = t.map(x => `<li><i class="${COL[x.c]}"></i><span>${x.c === "equidad" ? nomEq : NOM[x.c]}</span><b>${nf(x.p)}%</b></li>`).join("");
-  $("nota-pesos").textContent = k === "integracion" ? "La integración local comienza después de un año de la inclusión en el registro, cuando el hogar ha decidido quedarse en Bogotá. En esta etapa la seguridad no desaparece, sino que entra dentro de la eficiencia junto con los servicios cercanos; la equidad, por su parte, mide cuántas víctimas, personas en los grupos A y B del Sisbén y personas que no superan la subsistencia viven en el sector." : k === "inmediatez" ? "La inmediatez va hasta tres meses después de ocurrido el hecho victimizante." : "La emergencia comienza cuando el hogar queda incluido en el Registro Único de Víctimas y va hasta un año después.";
+  $("nota-pesos").textContent = k === "integracion" ? "La integración local corresponde a los hogares víctimas de desplazamiento forzado que deciden permanecer en el lugar donde se encuentran, distinto de aquel del que fueron desplazados, y a quienes el Estado propende por garantizar los mismos derechos de un proceso de retorno o reubicación (Ley 1448 de 2011, artículo 66A, adicionado por la Ley 2421 de 2024). En esta etapa la seguridad hace parte de la eficiencia, junto con los servicios cercanos, mientras que la equidad mide cuántas víctimas, personas de los grupos A y B del Sisbén y personas que no superan la subsistencia mínima viven en el sector." : k === "inmediatez" ? "La inmediatez es la ayuda humanitaria que Bogotá entrega, desde la declaración hasta la inscripción en el Registro Único de Víctimas, a las personas que manifiestan haber sido desplazadas, están en situación de vulnerabilidad acentuada y requieren albergue temporal y alimentación, siempre que el desplazamiento haya ocurrido en los tres meses previos a la solicitud (Ley 1448 de 2011, artículo 63)." : "La emergencia es la ayuda humanitaria a la que tienen derecho los hogares desplazados una vez quedan incluidos en el Registro Único de Víctimas, y se entrega de acuerdo con la necesidad y la urgencia de su subsistencia mínima; cubre, entre otros, a los hogares cuyo desplazamiento ocurrió en el año anterior a la solicitud (Ley 1448 de 2011, artículo 64, y Decreto 1084 de 2015, artículo 2.2.6.5.2.4).";
   document.querySelectorAll("#seg-pesos button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
   if (actual === "pesos") pintarMapa("pesos");
 }
