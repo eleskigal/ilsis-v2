@@ -5,12 +5,12 @@
 <script>try { const t = localStorage.getItem("ilsis-v2-tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ruta ILSIS V2</title>
-<meta name="claude:search" content="Visor interactivo del ILSIS V2 de Bogotá para decidir dónde ubicar servicios de atención a víctimas. Mapa con malla vial y rutas a pie por las calles, desglose del puntaje de cada sector catastral (eficiencia, equidad y seguridad), ranking filtrable por localidad, punto de prueba para estimar el puntaje en cualquier lugar y comparador de candidatos con descarga en CSV.">
+<meta name="claude:search" content="Visor interactivo del ILSIS V2 de Bogotá para orientar dónde conviene que se ubique un hogar víctima del conflicto según su etapa en la ruta de atención. Mapa con malla vial y rutas a pie por las calles, desglose del puntaje de cada sector catastral (eficiencia, equidad y seguridad), ranking filtrable por localidad, punto de prueba para estimar el puntaje en cualquier lugar y comparador de candidatos con descarga en CSV.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Oswald:wght@400;500&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
 <style>
-/* VOICE trabajo: herramienta para decidir dónde ubicar un servicio; sobria, precisa y rápida de operar
+/* VOICE trabajo: herramienta para orientar dónde conviene que se ubique un hogar víctima; sobria, precisa y rápida de operar
    IDEA aplicación de navegación: el mapa manda, el panel lateral responde (sector, ranking, comparar) y el puntaje se abre para mostrar su lógica
    PICTURE mapa a pantalla completa con calles y rutas a pie; buscador y modo sobre el mapa; panel con pestañas
    COLOUR tema Bogotá: blanco y tinta #2C2A25; rojo #E4032E solo en puntos que se pierden y decil 1; grises para componentes
@@ -37,6 +37,8 @@ h1{font:500 clamp(18px,1.5vw,22px)/1.15 Montserrat,Arial,sans-serif;letter-spaci
 .seg button[aria-pressed=true],.btn.prim{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg button:hover,.btn:hover{border-color:var(--ink)}
 .seg button:disabled,.btn:disabled{color:var(--lab);cursor:not-allowed;opacity:.7}
+.seg button:disabled{border-style:dashed;border-color:var(--lab);box-shadow:none}
+.aviso-seg{margin:0 0 8px;font-size:12px;line-height:1.4;color:var(--lab)}
 .btn.chico{min-height:36px;padding:0 12px;font-size:13px}
 /* área de trabajo */
 .app{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:calc(100vh - var(--alto-top,76px));min-height:560px}
@@ -317,16 +319,16 @@ a.btn-q{display:inline-flex;align-items:center;text-decoration:none}
 </head>
 <body>
 <header class="top" id="top">
-<div class="tit"><p class="kick" id="kick">ILSIS V2 · Bogotá · dato preliminar</p><div class="tit-f"><h1 id="titulo">Dónde ubicar un servicio, medido a pie por las calles</h1><button class="btn-q" id="abrir-intro" aria-haspopup="dialog">¿Qué es esto?</button><a class="btn-q" href="index.html">Cómo funciona</a><button class="btn-q" id="tema" aria-label="Cambiar a modo noche">☾ Noche</button></div></div>
+<div class="tit"><p class="kick" id="kick">ILSIS V2 · Bogotá · dato preliminar</p><div class="tit-f"><h1 id="titulo">¿Dónde conviene que se ubique un hogar víctima?</h1><button class="btn-q" id="abrir-intro" aria-haspopup="dialog">¿Qué es esto?</button><a class="btn-q" href="index.html">Cómo funciona</a><button class="btn-q" id="tema" aria-label="Cambiar a modo noche">☾ Noche</button></div></div>
 <div class="momento"><span class="mom-l">Momento de la atención</span><div class="seg" id="etapa" role="group" aria-label="Momento de la atención"></div></div>
 <div class="formula" id="formula" aria-label="Cómo se compone el puntaje"></div>
 <p class="etapa-d" id="etapa-d"></p>
 </header>
 <dialog class="intro" id="intro" aria-labelledby="intro-t">
 <p class="kick">ILSIS V2 · Índice de Localización de Servicios de Integración Social</p>
-<h2 id="intro-t" tabindex="-1" autofocus>¿Dónde conviene ubicar un servicio para la población víctima en Bogotá?</h2>
-<p>Esta herramienta califica cada uno de los <b>1.109 sectores catastrales</b> de Bogotá de 0 a 100 según qué tan favorable es para ubicar allí un servicio de atención a la población víctima del conflicto armado. <b>Más puntaje, mejor lugar.</b></p>
-<p>La calificación junta tres aspectos, que son que el lugar esté <b>bien conectado</b>, cerca de vías principales, zonas productivas y otros servicios (eficiencia); que tenga cerca los servicios clave o viva cerca la población que los necesita, según la etapa (equidad); y, en las dos primeras etapas, que sea un <b>entorno seguro</b> (seguridad). Cada etapa de la atención, inmediatez, emergencia e integración local, le da un peso distinto a cada aspecto.</p>
+<h2 id="intro-t" tabindex="-1" autofocus>¿Dónde conviene que se ubique un hogar víctima en Bogotá?</h2>
+<p>Esta herramienta califica cada uno de los <b>1.109 sectores catastrales</b> de Bogotá de 0 a 100 según qué tan favorable es para que se ubique allí un hogar víctima del conflicto armado, de acuerdo con su trayectoria en la ruta de atención. <b>Más puntaje, mejor lugar.</b></p>
+<p>La calificación junta tres aspectos, que son que el lugar esté <b>bien conectado</b>, cerca de vías principales, zonas productivas y otros servicios (eficiencia); que tenga cerca los servicios que el hogar necesita o, en integración local, que allí viva ya población víctima y en condición de vulnerabilidad (equidad); y, en las dos primeras etapas, que sea un <b>entorno seguro</b> (seguridad). Cada etapa de la atención, inmediatez, emergencia e integración local, le da un peso distinto a cada aspecto.</p>
 <p>Las distancias se miden <b>caminando por las calles</b>, no en línea recta, porque eso es lo que de verdad recorre una persona para llegar.</p>
 <ol class="pasos">
 <li><span class="k">1</span><span><b>Busque o toque un sector en el mapa</b>Verá su puntaje y una frase que dice qué tan bueno es y qué le resta.</span></li>
@@ -337,10 +339,10 @@ a.btn-q{display:inline-flex;align-items:center;text-decoration:none}
 <dt>Puntaje</dt><dd>De 0 a 100. Suma lo que aporta cada aspecto según su peso en la etapa.</dd>
 <dt>Puesto</dt><dd>Lugar del sector entre los 1.109 de Bogotá; el 1 es el mejor.</dd>
 <dt>Decil</dt><dd>Los sectores se reparten en 10 grupos del mismo tamaño; el decil 1 es el 10% con mejor puntaje y el 10, el 10% con menor puntaje. En el mapa, más oscuro es mejor.</dd>
-<dt>Momento de la atención</dt><dd>Inmediatez son los primeros días tras el desplazamiento o la declaración; emergencia, los meses siguientes, con el hogar ya inscrito como víctima; integración local, cuando el hogar decide quedarse en Bogotá. Cada momento necesita cosas distintas, por eso el puntaje cambia.</dd>
+<dt>Momento de la atención</dt><dd>La inmediatez va hasta tres meses después de ocurrido el hecho victimizante; la emergencia, desde la inclusión en el Registro Único de Víctimas y hasta un año después; la integración local comienza pasado ese año, cuando el hogar ha decidido quedarse en Bogotá. Cada momento necesita cosas distintas, por eso el puntaje cambia.</dd>
 <dt>Eficiencia</dt><dd>Qué tan bien conectado está el lugar, según su cercanía a pie a vías principales y zonas productivas y la variedad de servicios.</dd>
-<dt>Equidad</dt><dd>En inmediatez y emergencia, qué tan cerca quedan a pie los servicios que la población víctima necesita; en integración local, cuánta población que necesita el servicio vive en el sector.</dd>
-<dt>Seguridad</dt><dd>Qué tan bajos son los delitos registrados en el sector frente al resto de la ciudad.</dd>
+<dt>Equidad</dt><dd>En inmediatez y emergencia, qué tan cerca quedan a pie los servicios que la población víctima necesita; en integración local, cuántas víctimas y personas en condición de vulnerabilidad viven ya en el sector.</dd>
+<dt>Seguridad</dt><dd>Qué tan bajos son los delitos registrados en el sector frente al resto de la ciudad. En integración local no es un componente aparte, porque ya está incluida en la eficiencia.</dd>
 <dt>Ayuda de arriendo A, B, C y D</dt><dd>Cuatro montos mensuales de ayuda para pagar arriendo, de $388.000 (A) a $941.000 (D). En inmediatez se muestra con cuáles alcanza el arriendo promedio del sector.</dd>
 <dt>PIMI</dt><dd>Zonas con intervención de mejoramiento integral de barrios del Distrito; se muestra en integración local.</dd>
 <dt>Distancia que ya no da puntos</dt><dd>Para cada servicio hay una distancia a partir de la cual el sector deja de ganar puntos por cercanía, que es la que solo superan los sectores más lejanos de la ciudad.</dd>
@@ -401,11 +403,11 @@ const minutos = m => m <= 0 ? 0 : Math.max(1, Math.round(m / 80));
 const sinTilde = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const COLC = ["var(--c1)", "var(--c2)", "var(--c3)"];
 const NOMBRE = {eficiencia: "Eficiencia", equidad: "Equidad", seguridad: "Seguridad", servicios: "Servicios"};
-const TECNICO = {eficiencia: "Qué tan bien conectado está el lugar", equidad: "Qué tan cerca quedan los servicios o la población que los necesita", seguridad: "Qué tan bajos son los delitos"};
+const TECNICO = {eficiencia: "Qué tan bien conectado está el lugar", equidad: "Qué tan cerca quedan los servicios o cuánta población víctima y vulnerable vive en el sector", seguridad: "Qué tan bajos son los delitos"};
 const MOMENTO = {
-  inmediatez: "En los primeros días, la persona acaba de llegar desplazada o de declarar y necesita techo, comida y orientación; por eso aquí también cuenta si alcanza la ayuda de arriendo.",
-  emergencia: "En los meses siguientes, el hogar ya está inscrito como víctima y recibe ayuda para cubrir lo básico mientras se estabiliza.",
-  integracion: "Cuando el hogar decide quedarse en Bogotá y rehacer su vida aquí, conviene que el servicio quede donde vive la población que lo necesita."};
+  inmediatez: "Hasta tres meses después de ocurrido el hecho victimizante, el hogar necesita alojamiento, alimentación y orientación; por eso aquí también se muestra si alcanza la ayuda de arriendo.",
+  emergencia: "Desde que el hogar queda incluido en el Registro Único de Víctimas y hasta un año después, conviene que tenga cerca los servicios que necesita mientras se estabiliza.",
+  integracion: "Después de un año de la inclusión en el registro, el hogar que decidió quedarse en Bogotá rehace aquí su vida; por eso cuentan las zonas donde ya vive la población víctima, además de los servicios y la conexión del lugar."};
 const pesos = n => "$" + fmt(n);
 const LETRAS = "ABCD";
 const st = {etapa: "inmediatez", color: "ilsis", filtro: null, loc: "", sel: null, todos: false, modo: "sector", punto: null, ruta: null, tab: "sector", vista: "mapa", decs: [], capas: {color: true, loc: true, nombres: true, calles: true, vias: true, servicios: true}, desde: null, nRank: 25, cand: []};
@@ -486,13 +488,15 @@ function colorDe(i) {
   if (!pasa(i)) return "var(--wash)";
   return DEC[(st.color === "ilsis" ? E().decil : decilesDe(st.etapa, st.color))[i] - 1];
 }
+const sinSeg = () => !MOD[st.etapa].top.some(t => t.c === "seguridad");
+const AVISO_SEG = "En integración local la seguridad ya está incluida en la eficiencia, por eso no se muestra aparte.";
 function leyenda() {
   const X = MOD[st.etapa];
   const ops = [["ilsis", "Puntaje total"], ...X.top.map(t => [t.c, NOMBRE[t.c]]), ...(X.top.some(t => t.c === "seguridad") ? [] : [["seguridad", "Seguridad"]])];
-  if (!ops.some(o => o[0] === st.color)) st.color = "ilsis";
-  $("color").innerHTML = ops.map(([v, t]) => `<button data-v="${v}" aria-pressed="${st.color === v}">${t}</button>`).join("");
+  if (!ops.some(o => o[0] === st.color) || (st.color === "seguridad" && sinSeg())) st.color = "ilsis";
+  $("color").innerHTML = ops.map(([v, t]) => `<button data-v="${v}" aria-pressed="${st.color === v}"${v === "seguridad" && sinSeg() ? ` disabled title="${AVISO_SEG}"` : ""}>${t}</button>`).join("");
   const calle = R.ok ? `<div class="ley-ruta" style="margin-top:8px;display:flex;align-items:center;gap:6px"><i style="display:inline-block;width:22px;height:4px;border-radius:2px;background:var(--ink)"></i>Ruta a pie elegida</div>` : "";
-  $("ley-esc").innerHTML = `<b>${st.color === "ilsis" ? "Qué tan favorable es cada sector" : NOMBRE[st.color] + " de cada sector"}</b><div>Más oscuro = mejor (por decil)</div><div class="esc" id="esc-f" role="group" aria-label="Filtrar por grupo">${DEC.map((c, j) => `<button data-dec="${j + 1}" aria-pressed="${st.decs.includes(j + 1)}" aria-label="Grupo ${j + 1}" title="Grupo ${j + 1}: ver solo estos sectores" style="background:${c}"></button>`).join("")}</div><div class="ext"><span>Mejor lugar</span><span>Menos favorable</span></div><div class="esc-h">${st.decs.length ? `Viendo ${st.decs.length === 1 ? "el grupo" : "los grupos"} ${st.decs.slice().sort((a, b) => a - b).join(", ")} · <button class="lnk" id="dec-todos">ver todos</button>` : "Toque un color para ver solo esos sectores"}</div>${st.filtro || st.loc || st.decs.length ? `<div style="margin-top:6px">En gris claro, fuera del filtro</div>` : ""}${calle}`;
+  $("ley-esc").innerHTML = `${sinSeg() ? `<div class="aviso-seg">${AVISO_SEG}</div>` : ""}<b>${st.color === "ilsis" ? "Qué tan favorable es cada sector" : NOMBRE[st.color] + " de cada sector"}</b><div>Más oscuro = mejor (por decil)</div><div class="esc" id="esc-f" role="group" aria-label="Filtrar por grupo">${DEC.map((c, j) => `<button data-dec="${j + 1}" aria-pressed="${st.decs.includes(j + 1)}" aria-label="Grupo ${j + 1}" title="Grupo ${j + 1}: ver solo estos sectores" style="background:${c}"></button>`).join("")}</div><div class="ext"><span>Mejor lugar</span><span>Menos favorable</span></div><div class="esc-h">${st.decs.length ? `Viendo ${st.decs.length === 1 ? "el grupo" : "los grupos"} ${st.decs.slice().sort((a, b) => a - b).join(", ")} · <button class="lnk" id="dec-todos">ver todos</button>` : "Toque un color para ver solo esos sectores"}</div>${st.filtro || st.loc || st.decs.length ? `<div style="margin-top:6px">En gris claro, fuera del filtro</div>` : ""}${calle}`;
 }
 
 /* ---------- red vial y rutas ---------- */
@@ -700,7 +704,7 @@ function encima() {
 function explica(c) {
   if (c === "eficiencia") return "Qué tan bien conectado está el lugar, según su cercanía a pie a vías principales, zonas productivas y servicios.";
   if (c === "seguridad") return "Qué tan bajos son los delitos registrados en el sector frente al resto de la ciudad.";
-  if (c === "equidad") return MOD[st.etapa].P.equidad.terminos.some(([t]) => t === "servicios") ? "Qué tan cerca quedan, a pie, los servicios que la población víctima necesita en esta etapa." : "Cuánta población que necesita el servicio vive en el sector.";
+  if (c === "equidad") return MOD[st.etapa].P.equidad.terminos.some(([t]) => t === "servicios") ? "Qué tan cerca quedan, a pie, los servicios que la población víctima necesita en esta etapa." : "Cuántas víctimas y personas en condición de vulnerabilidad viven ya en el sector.";
   return "";
 }
 function tarjeta(val, dist, x, orden, decil) {
@@ -728,7 +732,7 @@ function pintar() {
   paths.forEach((p, i) => p.setAttribute("fill", colorDe(i)));
   $("kick").textContent = `ILSIS V2 · ${fmt(N)} sectores de Bogotá · dato preliminar`;
   $("etapa-d").innerHTML = `<b>${esc(e.nombre)}.</b> ${MOMENTO[k] || ""}`;
-  $("titulo").textContent = "¿Dónde conviene ubicar un servicio para víctimas?";
+  $("titulo").textContent = "¿Dónde conviene que se ubique un hogar víctima?";
   $("formula").innerHTML = X.top.map((t, j) => `${j ? '<span class="mas" aria-hidden="true">+</span>' : ""}<span class="f" style="--cc:${COLC[j]}" title="${TECNICO[t.c] || ""}"><b>${pct(t.w)}</b>${NOMBRE[t.c]}</span>`).join("");
   $("formula").insertAdjacentHTML("afterbegin", '<span class="f-l">El puntaje junta</span>');
   document.querySelectorAll("#etapa button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === k));
@@ -749,7 +753,7 @@ function barras() {
   const todos = [...Array(N).keys()].sort((a, b) => val(b) - val(a) || e.orden[a] - e.orden[b]), pos = new Int32Array(N); todos.forEach((i, k) => pos[i] = k + 1);
   const idx = filtrados().sort((a, b) => pos[a] - pos[b]).slice(0, 20);
   const opc = [["ilsis", "Puntaje total"], ...X.top.map(t => [t.c, NOMBRE[t.c]]), ...(X.top.some(t => t.c === "seguridad") ? [] : [["seguridad", "Seguridad"]])];
-  const selector = `<div class="seg b-por" id="b-por" role="group" aria-label="Ordenar el Top 20 por">${opc.map(([v, t]) => `<button data-v="${v}" aria-pressed="${por === v}">${t}</button>`).join("")}</div>`;
+  const selector = `<div class="seg b-por" id="b-por" role="group" aria-label="Ordenar el Top 20 por">${opc.map(([v, t]) => `<button data-v="${v}" aria-pressed="${por === v}"${v === "seguridad" && sinSeg() ? ` disabled title="${AVISO_SEG}"` : ""}>${t}</button>`).join("")}</div>${sinSeg() ? `<p class="aviso-seg">${AVISO_SEG}</p>` : ""}`;
   const ley = comp ? `<span><i style="background:var(--ink)"></i>${NOMBRE[por]}: ${esc(TECNICO[por] || "").toLowerCase()}, de 0 a 100</span>` : X.top.map((t, j) => `<span><i style="background:${COLC[j]}"></i>${NOMBRE[t.c]} (hasta ${fmt(100 * t.w)} puntos)</span>`).join("") + `<span><i style="background:var(--wash);box-shadow:inset 0 0 0 1px var(--rule)"></i>Lo que le falta para 100</span>`;
   const filtro = st.loc || st.filtro ? `Dentro del filtro elegido${st.loc ? " (" + esc(st.loc) + ")" : ""}. ` : "";
   el.innerHTML = `<div class="b-cab">${selector}<h2>Los ${idx.length} sectores con mayor ${comp ? esc(NOMBRE[por].toLowerCase()) : "puntaje"} en ${esc(e.nombre.toLowerCase())}</h2><p>${filtro}${comp ? `Cada barra es la nota del sector en ${esc(NOMBRE[por].toLowerCase())}, de 0 a 100. El número de la izquierda es su puesto en Bogotá en ${esc(NOMBRE[por].toLowerCase())}.` : "Cada barra es el puntaje del sector, de 0 a 100, partido en lo que aporta cada componente. El número de la izquierda es el puesto en Bogotá."} Toque una barra para ver el sector.</p><div class="b-ley">${ley}</div></div>

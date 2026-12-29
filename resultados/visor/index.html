@@ -160,7 +160,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
   <div class="tarjeta">
     <p class="kick">Diseño metodológico, contado en sencillo</p>
     <h1>¿Cómo sabe el índice qué lugar es mejor?</h1>
-    <p class="entra">El ILSIS V2 le pone una nota de 0 a 100 a cada pedazo de Bogotá para decidir dónde conviene abrir un servicio para víctimas del conflicto. Aquí verá, paso a paso, cómo se calcula esa nota.</p>
+    <p class="entra">El ILSIS V2 le pone una nota de 0 a 100 a cada sector catastral de Bogotá para orientar dónde conviene que se ubique un hogar víctima del conflicto, de acuerdo con su trayectoria en la ruta de atención. Aquí verá, paso a paso, cómo se calcula esa nota.</p>
     <span class="bajar"><i></i>Baje para empezar · 10 pasos y cómo usar el mapa</span>
   </div>
 </section>
@@ -168,10 +168,9 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
 <section class="paso" data-e="gris">
   <div class="tarjeta">
     <span class="num-paso">1</span>
-    <h2>Bogotá, partida en <span id="n-sec">1.109</span> pedazos</h2>
-    <p>El índice no califica barrios ni direcciones sueltas, sino <b>sectores catastrales</b>, que son los pedazos en que el Distrito divide la ciudad para su catastro y los que ve en el mapa.</p>
-    <p>A cada uno le hace la misma pregunta, <b>si abriéramos aquí un servicio, ¿qué tan bien serviría a la población víctima?</b></p>
-    <p class="nota">Se usa un punto dentro de cada sector para medir desde ahí. En 23 sectores con forma alargada o de L, el centro geométrico caía por fuera, y se reemplazó por un punto que sí queda adentro.</p>
+    <h2>Bogotá, dividida en <span id="n-sec">1.109</span> sectores catastrales</h2>
+    <p>El índice no califica barrios ni direcciones sueltas, sino <b>sectores catastrales</b>, que son las áreas en que el Distrito divide la ciudad para su catastro y las que ve en el mapa.</p>
+    <p>A cada uno le hace la misma pregunta, <b>si un hogar víctima se ubicara aquí, ¿qué tan favorable sería el lugar para la etapa en que se encuentra?</b></p>
   </div>
 </section>
 
@@ -217,7 +216,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
     <span class="num-paso">4</span>
     <h2>De minutos a puntos</h2>
     <p>Para poder sumar cosas distintas, cada distancia se vuelve una nota de 0 a 100. El sector más cercano de la ciudad saca 100 y la nota baja en línea recta a medida que la distancia crece.</p>
-    <p>Hay un límite, porque a partir de cierta distancia la nota ya es 0. Ese límite es la distancia que <b>solo supera 1 de cada 10 sectores</b>, los más lejanos. Así, unos pocos casos extremos no aplastan las diferencias entre los demás.</p>
+    <p>Hay un límite, porque a partir de cierta distancia la nota ya es 0. Ese límite es la distancia que <b>solo supera 1 de cada 10 sectores</b>, los más lejanos. Así, unos pocos casos extremos no distorsionan las diferencias entre los demás.</p>
     <svg class="curva" id="curva" viewBox="0 0 320 150" role="img" aria-label="Nota según minutos a pie hasta el colegio público más cercano"></svg>
     <label for="desliza" class="lectura">A <b id="l-min">10</b> min a pie, la nota es <b id="l-pts">44</b></label>
     <input type="range" id="desliza" min="0" max="30" step="1" value="10" aria-label="Minutos a pie">
@@ -242,7 +241,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
     <h2>Equidad, o si tiene cerca lo que se necesita</h2>
     <p>El segundo componente es la <b>equidad</b>, que busca que la población víctima tenga cerca, a pie, los servicios que necesita. En inmediatez se miran <span id="n-serv">18</span> servicios, entre ellos colegios, jardines, centros de salud públicos, comisarías, comedores, centros de la Secretaría de Integración Social, y SuperCADE.</p>
     <ul class="chips" id="chips-serv"></ul>
-    <p class="nota" style="margin-top:16px">En negrilla, los de prioridad alta, que cuentan el doble que los de prioridad media. En integración local la equidad cambia, porque mide cuánta población que necesita el servicio vive en el sector.</p>
+    <p class="nota" style="margin-top:16px">En negrilla, los de prioridad alta, que cuentan el doble que los de prioridad media. En integración local la equidad cambia, porque mide cuántas víctimas y personas en condición de vulnerabilidad viven ya en el sector.</p>
   </div>
 </section>
 
@@ -259,7 +258,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
   <div class="tarjeta">
     <span class="num-paso">6</span>
     <h2>Cada momento pesa distinto</h2>
-    <p>La atención a una víctima tiene momentos, y en cada uno importa algo diferente. Por eso eficiencia, equidad y seguridad no pesan lo mismo en todos.</p>
+    <p>La ruta de atención a una víctima tiene etapas, y en cada una importa algo diferente. Por eso eficiencia, equidad y seguridad no pesan lo mismo en todas.</p>
     <div class="seg" id="seg-pesos" role="group" aria-label="Momento de la atención"><button data-k="inmediatez" aria-pressed="true">Inmediatez</button><button data-k="emergencia" aria-pressed="false">Emergencia</button><button data-k="integracion" aria-pressed="false">Integración local</button></div>
     <div class="pila" id="pila-pesos"></div>
     <ul class="pila-ley" id="ley-pesos"></ul>
@@ -304,7 +303,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
     <span class="num-paso">9</span>
     <h2>Ordenar y agrupar</h2>
     <p>Con la nota de los 1.109 sectores se hace una fila, de la mejor a la peor, y el lugar en esa fila es el <b>puesto</b>. Luego la fila se parte en <b>10 grupos iguales</b> de 110 u 111 sectores. El grupo 1 reúne a los mejores lugares; es el rojo más intenso del mapa.</p>
-    <p>Así se lee de un vistazo dónde conviene ubicar un servicio, sin quedarse en diferencias de décimas.</p>
+    <p>Así se lee de un vistazo qué zonas son más favorables para que se ubique un hogar víctima, sin quedarse en diferencias de décimas.</p>
     <p class="nota">Conviene mirar cada grupo junto con el de al lado, porque un sector en el límite entre dos grupos puede pasar al otro con pequeños cambios de pesos o datos.</p>
   </div>
 </section>
@@ -326,7 +325,7 @@ input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
       <li>No sabe de pendientes ni de dónde se puede cruzar a pie una autopista, así que trata todas las vías como caminables.</li>
       <li>Los minutos son una referencia a paso medio, no lo que tarda cada persona.</li>
       <li>Hereda las variables del V1 con sus limitaciones; cambiarlas cambiaría el índice y es una decisión aparte.</li>
-      <li>Ordena lugares, pero no decide solo, porque la ubicación final también depende de costos, predios disponibles y lo que diga la comunidad.</li>
+      <li>Ordena lugares, pero no decide solo, porque la ubicación final también depende de lo que el hogar decida, de la vivienda disponible y de lo que cueste.</li>
       <li>Es un dato preliminar de 2026.</li>
     </ul>
   </div>
@@ -448,7 +447,7 @@ function pesos(k) {
   const nomEq = "Equidad";
   $("pila-pesos").innerHTML = t.map(x => `<i class="${COL[x.c]}" style="width:${x.p}%">${nf(x.p)}%</i>`).join("");
   $("ley-pesos").innerHTML = t.map(x => `<li><i class="${COL[x.c]}"></i><span>${x.c === "equidad" ? nomEq : NOM[x.c]}</span><b>${nf(x.p)}%</b></li>`).join("");
-  $("nota-pesos").textContent = k === "integracion" ? "En integración local la seguridad no desaparece, sino que entra dentro de la eficiencia junto con los servicios cercanos; la equidad, por su parte, mide cuántas víctimas, personas en los grupos A y B del Sisbén y personas que no superan la subsistencia viven en el sector." : k === "inmediatez" ? "La inmediatez corresponde a los primeros días, cuando la persona acaba de llegar o de declarar." : "La emergencia corresponde a los meses siguientes, con el hogar ya inscrito como víctima.";
+  $("nota-pesos").textContent = k === "integracion" ? "La integración local comienza después de un año de la inclusión en el registro, cuando el hogar ha decidido quedarse en Bogotá. En esta etapa la seguridad no desaparece, sino que entra dentro de la eficiencia junto con los servicios cercanos; la equidad, por su parte, mide cuántas víctimas, personas en los grupos A y B del Sisbén y personas que no superan la subsistencia viven en el sector." : k === "inmediatez" ? "La inmediatez va hasta tres meses después de ocurrido el hecho victimizante." : "La emergencia comienza cuando el hogar queda incluido en el Registro Único de Víctimas y va hasta un año después.";
   document.querySelectorAll("#seg-pesos button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
   if (actual === "pesos") pintarMapa("pesos");
 }

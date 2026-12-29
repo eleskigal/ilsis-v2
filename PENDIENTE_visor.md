@@ -24,7 +24,7 @@ Falta el paso 5: probar con alguien que no conozca el índice, así como la desc
 ## Qué hacer al retomar
 
 1. **Explicar qué es el índice desde la entrada.** Una pantalla o tarjeta de bienvenida en lenguaje llano:
-   - qué es el ILSIS: ordena los 1.109 sectores catastrales de Bogotá según qué tan favorables son para ubicar un servicio de atención a la población víctima;
+   - qué es el ILSIS: ordena los 1.109 sectores catastrales de Bogotá según qué tan favorables son para que se ubique un hogar víctima según su etapa en la ruta de atención;
    - qué son las tres etapas (inmediatez, emergencia e integración local);
    - que el V2 mide la cercanía caminando por las calles y no en línea recta;
    - cómo se lee el puntaje (de 0 a 100, más es mejor) y qué significa el decil 1.
@@ -70,7 +70,7 @@ Criterios para cumplirlo:
 
 - **Lenguaje de vecino, no de técnico.** Los términos técnicos (percentil, normalización, componente) van solo en ayudas desplegables.
 - **Frases antes que números.** Cada cifra se acompaña de su lectura («59,8 de 100: mejor que 3 de cada 4 sectores»).
-- **El color dice qué es bueno.** La leyenda lo nombra en palabras: «más oscuro = mejor lugar para ubicar el servicio».
+- **El color dice qué es bueno.** La leyenda lo nombra en palabras: «más oscuro = mejor lugar para que se ubique el hogar».
 - **Primera vista con un solo mensaje y una sola acción sugerida.** El resto se descubre después.
 
 No se cambia la lógica de las rutas ni del puntaje (validada contra el índice: diferencia mediana de 0,3 m en las distancias; en el puntaje, hasta 0,006 puntos en el 95% de los casos y 1,5 como máximo).
@@ -170,3 +170,9 @@ Cifras de la hoja: las de LEEME §5, §9 y §10; las demás se calculan desde da
 **Verificación independiente de los cálculos (10 de diciembre de 2026).** `pruebas/verificar_formulas_libros.py` lee las fórmulas de la hoja de cálculo de los tres libros ILSIS, las traduce a Python sin usar el paquete y las evalúa dos veces. Con los valores del V1 guardados en los libros reproduce el ILSIS de cada libro con diferencias de 10⁻¹⁶. Con las variables del V2 y los percentiles recalculados reproduce la eficiencia, la equidad y el ILSIS publicados en los 1.109 sectores de las tres etapas, sin ninguna diferencia de puesto ni de decil. También se cotejaron `datos.js` contra los parquet (puestos, deciles y ayudas de arriendo iguales; ILSIS redondeado a un decimal) y las cifras de la guía contra los datos. Hallazgos corregidos: el desglose del mapa recalculaba los componentes con distancias redondeadas al metro (diferencia máxima de 0,011 puntos), y ahora usa los componentes oficiales; la guía decía 46 puntos a 10 minutos en el texto inicial (el valor es 44) y «la red final tiene 136.957 tramos» (son los tramos de partida). La verificación no recalcula las distancias caminando; esas las cubren los controles de la corrida (caminando ≥ línea recta, distancias finitas).
 
 **Guía: la receta completa (paso 7).** Muestra, por momento, los puntos que puede aportar cada componente y cada variable, la regla con que cada variable se vuelve nota, las fórmulas exactas de los libros y el puntaje máximo que permite la fórmula (86,7 en inmediatez y emergencia por la regla de servicios; 97,6 en integración local). Al tocar una fila, el mapa muestra esa nota.
+
+## Comentarios recibidos el 29 de diciembre de 2026 (Correcciones ILS.docx)
+
+Aplicados en la guía y el mapa: «sector catastral» en vez de «pedazo»; la pregunta pasa a ser dónde conviene que se ubique un hogar víctima según su trayectoria en la ruta de atención, y no dónde abrir un servicio; se retira la nota de los 23 sectores (sigue explicada en el LEEME); «distorsionan» en vez de «aplastan»; plazos de las etapas (inmediatez hasta tres meses después del hecho, emergencia desde la inclusión en el RUV y hasta un año después, integración local después de ese año); y botón «Seguridad» desactivado en integración local, donde la seguridad pesa dentro de la eficiencia (7,5 de 100 puntos). El cálculo no cambió.
+
+Por confirmar con quien comentó: si la inmediatez se cuenta desde la ocurrencia del hecho o desde la declaración, como dice la presentación de la estrategia, y si «transición» se refiere a la etapa de integración local.
